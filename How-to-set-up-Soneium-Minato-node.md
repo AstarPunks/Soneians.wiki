@@ -67,32 +67,35 @@ According to the official documentation, instructions for building a Minato node
 
 ```
 # 1. Update package information
-sudo apt-get update
+$ sudo apt-get update
 
 # 2. Install required packages
-sudo apt-get install -y ca-certificates curl gnupg
+$ sudo apt-get install -y ca-certificates curl gnupg
 
 # 3. Create directory for Docker GPG key
-sudo install -m 0755 -d /etc/apt/keyrings
+$ sudo install -m 0755 -d /etc/apt/keyrings
 
 # 4. Obtain Docker GPG key
-curl -fsSL https://download.docker.com/linux/debian/gpg | sudo tee /etc/apt/keyrings/docker.asc > /dev/null
+$ curl -fsSL https://download.docker.com/linux/debian/gpg | sudo tee /etc/apt/keyrings/docker.asc > /dev/null
 
 # 5. Assign appropriate permissions to the GPG key
-sudo chmod a+r /etc/apt/keyrings/docker.asc
+$ sudo chmod a+r /etc/apt/keyrings/docker.asc
 
 # 6. Add Docker repository (corrected for Debian, not Ubuntu)
-echo \
+$ echo \
   "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian \
   $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
   sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 
 # 7. Update package information
-sudo apt-get update
+$ sudo apt-get update
 
 # 8. Install Docker-related packages
-sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+$ sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
+# 9. Check the Docker version
+$ docker -v
+Docker version 28.3.3, build 980b856
 ```
 
 
