@@ -106,8 +106,25 @@ $ docker compose version
 Docker Compose version v2.39.1
 ```
 
-
 # Build a Soneium Minato node
+
+## Create a directory for running the node
+
+```
+admin@Soneians:~$ mkdir soneium-minato-node
+admin@Soneians:~$ cd soneium-minato-node
+admin@Soneians:~/soneium-minato-node$
+```
+
+## Download `docker-compose.yml` and `sample.env`
+
+```
+admin@Soneians:~/soneium-minato-node$ wget -O docker-compose.yml https://docs.soneium.org/assets/files/docker-compose-3cd654a677c48caa09b0b8653ca79caa.yml
+admin@Soneians:~/soneium-minato-node$ wget -O sample.env https://docs.soneium.org/assets/files/sample-0ac787f5c17af338b0391bc8a81e585e.env
+```
+
+
+
 
 # References
 
