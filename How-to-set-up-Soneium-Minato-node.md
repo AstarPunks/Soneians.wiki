@@ -42,6 +42,23 @@ permitted by applicable law.
 admin@ip-172-31-44-73:~$
 ```
 
+ * Let’s also make sure to check the initial installation state!
+
+<img width="1909" height="637" alt="image" src="https://github.com/user-attachments/assets/1c413c38-62ca-4902-a1ea-b4193087466b" />
+
+```
+admin@Soneians:~$ df -h
+Filesystem      Size  Used Avail Use% Mounted on
+udev             30G     0   30G   0% /dev
+tmpfs           6.0G  508K  6.0G   1% /run
+/dev/xvda1       99G  1.1G   94G   2% /
+tmpfs            30G     0   30G   0% /dev/shm
+tmpfs           5.0M     0  5.0M   0% /run/lock
+/dev/xvda15     124M   12M  113M  10% /boot/efi
+tmpfs           6.0G     0  6.0G   0% /run/user/1000
+```
+
+
 # Installing Docker and Docker Compose
 
 According to the official documentation, instructions for building a Minato node using binaries are expected to be released soon, but as of 2025/08/18 only the installation method using Docker and Docker Compose is provided, so we will follow that method.
