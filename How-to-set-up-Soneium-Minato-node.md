@@ -123,6 +123,41 @@ admin@Soneians:~/soneium-minato-node$ wget -O docker-compose.yml https://docs.so
 admin@Soneians:~/soneium-minato-node$ wget -O sample.env https://docs.soneium.org/assets/files/sample-0ac787f5c17af338b0391bc8a81e585e.env
 ```
 
+## Create `jwt.txt`
+
+```
+admin@Soneians:~/soneium-minato-node$ openssl rand -hex 32 > jwt.txt
+```
+
+## Create a `.env` file
+
+```
+admin@Soneians:~/soneium-minato-node$ cp sample.env .env
+(editting)
+admin@Soneians:~/soneium-minato-node$ diff -ur sample.env .env
+--- sample.env  2025-08-06 09:23:47.000000000 +0000
++++ .env        2025-08-18 10:00:44.065039669 +0000
+@@ -1,5 +1,5 @@
+-L1_URL=https://sepolia-l1.url
+-L1_BEACON=https://sepolia-beacon-l1.url
++L1_URL=https://ethereum-sepolia-rpc.publicnode.com
++L1_BEACON=https://sepolia.beaconstate.info
+ L2_URL=http://op-geth-minato:8551
+ RPC_ADDR=127.0.0.1
+ RPC_PORT=9545
+@@ -11,7 +11,7 @@
+ P2P_PRIV_PATH=/data/optimism/p2p.key
+ P2P_DISCOVERY_PATH=/data/optimism/p2p.db
+ P2P_PEERSTORE_PATH=/data/optimism/p2p-peerstore.db
+-P2P_ADVERTISE_IP=<Node Public IP>
++P2P_ADVERTISE_IP=15.206.146.171
+ OP_NODE_P2P_PEER_BANNING=false
+ METRICS_ENABLED=true
+-METRICS_PORT=7310
+\ No newline at end of file
++METRICS_PORT=7310
+```
+
 
 
 
