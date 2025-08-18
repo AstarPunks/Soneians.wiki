@@ -6,7 +6,7 @@
 
  * I always choose Debian as my Linux distribution.
 
-<img width="1089" height="708" alt="image" src="https://github.com/user-attachments/assets/6a11b19e-ed2e-4d70-9496-88f6d68d57ea" />
+<img width="1088" height="691" alt="image" src="https://github.com/user-attachments/assets/5b45c3f1-78e3-4651-856d-9099f23be961" />
 
  * As for the instance type, I choose **i3.2xlarge**, as recommended in the official documentation.
 
