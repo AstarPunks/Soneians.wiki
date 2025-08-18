@@ -1,6 +1,6 @@
 # Build an EC2 instance on AWS
 
- * I am paying my respect to Rahul, the Soneians Guardian, by setting my region to Mumbai, India.
+ * I am paying my respect to Rahul, the Soneians Guardian, by setting my region to Mumbai, India. ヽ(´ー`)ノ
 
 <img width="209" height="45" alt="image" src="https://github.com/user-attachments/assets/07d4b81b-913a-400b-ba31-b87f785ce7bc" />
 
