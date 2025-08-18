@@ -158,7 +158,15 @@ admin@Soneians:~/soneium-minato-node$ diff -ur sample.env .env
 +METRICS_PORT=7310
 ```
 
+## Start the Minato node
 
+```
+admin@Soneians:~/soneium-minato-node$ sudo docker compose up -d
+admin@Soneians:~/soneium-minato-node$ sudo docker ps
+CONTAINER ID   IMAGE                                                                 COMMAND                  CREATED          STATUS          PORTS                                                                                                                                                                                                                   NAMES
+0cefc2e1d548   us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.13.3       "op-node --l1=https:…"   37 seconds ago   Up 37 seconds   0.0.0.0:7310->7310/tcp, [::]:7310->7310/tcp, 0.0.0.0:9222->9222/tcp, [::]:9222->9222/tcp, 0.0.0.0:9545->9545/tcp, [::]:9545->9545/tcp                                                                                   soneium-minato-node-op-node-minato-1
+aff7f23119ef   us-docker.pkg.dev/oplabs-tools-artifacts/images/op-geth:v1.101511.0   "geth --datadir=/dat…"   37 seconds ago   Up 37 seconds   0.0.0.0:6060->6060/tcp, [::]:6060->6060/tcp, 0.0.0.0:8545-8546->8545-8546/tcp, [::]:8545-8546->8545-8546/tcp, 0.0.0.0:8551->8551/tcp, [::]:8551->8551/tcp, 0.0.0.0:30303->30303/tcp, [::]:30303->30303/tcp, 30303/udp   soneium-minato-node-op-geth-minato-1
+```
 
 
 # References
