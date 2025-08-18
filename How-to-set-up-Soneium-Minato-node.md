@@ -22,7 +22,9 @@
 
 <img width="1082" height="492" alt="image" src="https://github.com/user-attachments/assets/f9576a5a-f32d-49e5-9aeb-0ea68d3e4350" />
 
+ * Let’s check the information of the EC2 instance that was finally created.
 
+<img width="1403" height="684" alt="image" src="https://github.com/user-attachments/assets/47e6e4d7-8749-4577-920b-1b763b4a619a" />
 
 
 
