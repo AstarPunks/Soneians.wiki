@@ -41,7 +41,7 @@ permitted by applicable law.
 admin@ip-172-31-34-45:~$
 ```
 
-# Building a Soneium Minato node
+# Build a Soneium Minato node
 
 # References
 
