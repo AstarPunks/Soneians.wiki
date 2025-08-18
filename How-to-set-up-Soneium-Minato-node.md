@@ -26,9 +26,20 @@
 
 <img width="1403" height="684" alt="image" src="https://github.com/user-attachments/assets/47e6e4d7-8749-4577-920b-1b763b4a619a" />
 
+ * If you can connect to the instance you built via SSH, the EC2 instance setup is complete!
 
+```
+$ ssh admin@13.127.120.9 -i keys/Soneians.pem
+Linux ip-172-31-34-45 6.1.0-32-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.129-1 (2025-03-06) x86_64
 
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
 
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+admin@ip-172-31-34-45:~$
+```
 
 # References
 
