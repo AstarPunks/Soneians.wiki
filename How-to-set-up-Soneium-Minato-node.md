@@ -14,23 +14,24 @@
 
 <img width="1084" height="212" alt="image" src="https://github.com/user-attachments/assets/b9329d42-9769-4265-a9dd-5df6592068bd" />
 
- * Create a key pair, proceed with the network settings, and leave the storage as default.
+ * Create a key pair and leave the network settings as default.
 
 <img width="1091" height="183" alt="image" src="https://github.com/user-attachments/assets/ba53b7d8-4eae-4a4a-a8ef-7483fd6a717d" />
 
 <img width="1084" height="630" alt="image" src="https://github.com/user-attachments/assets/0c6fb6dd-48b3-4358-b900-86ef65b5861a" />
 
-<img width="1082" height="492" alt="image" src="https://github.com/user-attachments/assets/f9576a5a-f32d-49e5-9aeb-0ea68d3e4350" />
+ * I will prepare a 100GB disk size this time.
+
+<img width="1088" height="495" alt="image" src="https://github.com/user-attachments/assets/e69f9643-514a-4e1b-8fc8-a1c18318842a" />
 
  * Let’s check the information of the EC2 instance that was finally created.
 
-<img width="1403" height="684" alt="image" src="https://github.com/user-attachments/assets/47e6e4d7-8749-4577-920b-1b763b4a619a" />
+<img width="1395" height="673" alt="image" src="https://github.com/user-attachments/assets/a791dcf8-a5e1-4a32-8252-ecaa9bcc167a" />
 
  * If you can connect to the instance you built via SSH, the EC2 instance setup is complete!
 
 ```
-$ ssh admin@13.127.120.9 -i keys/Soneians.pem
-Linux ip-172-31-34-45 6.1.0-32-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.129-1 (2025-03-06) x86_64
+$ ssh admin@15.206.146.171 -i keys/Soneians.pem
 
 The programs included with the Debian GNU/Linux system are free software;
 the exact distribution terms for each program are described in the
@@ -38,7 +39,7 @@ individual files in /usr/share/doc/*/copyright.
 
 Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
 permitted by applicable law.
-admin@ip-172-31-34-45:~$
+admin@ip-172-31-44-73:~$
 ```
 
 # Installing Docker and Docker Compose
