@@ -98,6 +98,13 @@ $ docker -v
 Docker version 28.3.3, build 980b856
 ```
 
+## Installing Docker-compose
+
+```
+$ sudo apt-get install docker-compose-plugin
+$ docker compose version
+Docker Compose version v2.39.1
+```
 
 
 # Build a Soneium Minato node
