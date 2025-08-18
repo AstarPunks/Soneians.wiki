@@ -181,6 +181,152 @@ aff7f23119ef   us-docker.pkg.dev/oplabs-tools-artifacts/images/op-geth:v1.101511
 | **6060/tcp**      | op-geth (metrics)                    | op-geth metrics endpoint                             | **Private monitoring only**                                                                               |
 | **7310/tcp**      | op-node (metrics)                    | op-node metrics endpoint                             | **Private monitoring only**                                                                               |
 
+# Create a simple script to check the node synchronization status
+
+## Check the status script
+
+
+```
+admin@Soneians:~/soneium-minato-node$ cat minato-status.bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ====== Settings (change if needed) ======
+HOST="127.0.0.1"
+EL_HTTP_PORT="8545"   # op-geth HTTP JSON-RPC
+EL_WS_PORT="8546"     # op-geth WebSocket (unused but shown)
+ENGINE_PORT="8551"    # Engine API (internal)
+ON_HTTP_PORT="9545"   # op-node RPC
+ON_METRICS_PORT="7310"
+EL_METRICS_PORT="6060"
+ON_HEALTH_PORT="9222"
+
+CURL="sudo curl -s --max-time 5"
+JQ="jq -r"    # required: sudo apt-get install -y jq
+
+divider() { printf "\n========== %s ==========\n" "$1"; }
+
+# Hex → Decimal (64bit assumed)
+h2d() {
+  local hex="${1#0x}"
+  if [[ -z "$hex" ]]; then echo "0"; return; fi
+  printf "%d\n" $((16#$hex)) 2>/dev/null || echo "$1"
+}
+
+http_status() {
+  local url="$1"
+  sudo curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$url" || echo "000"
+}
+
+jsonrpc() {
+  local port="$1"
+  local method="$2"
+  local params="${3:-[]}"
+  $CURL -H "Content-Type: application/json" \
+    -d "{\"jsonrpc\":\"2.0\",\"method\":\"$method\",\"params\":$params,\"id\":1}" \
+    "http://${HOST}:${port}"
+}
+
+# ====== Information retrieval ======
+
+printf "Soneium Minato status @ %s\n" "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+
+divider "Basic Info (ChainID / BlockNumber / PeerCount)"
+CHAIN_HEX=$(jsonrpc "$EL_HTTP_PORT" "eth_chainId" "[]" | $JQ .result)
+BN_HEX=$(jsonrpc "$EL_HTTP_PORT" "eth_blockNumber" "[]" | $JQ .result)
+PEERS_HEX=$(jsonrpc "$EL_HTTP_PORT" "net_peerCount" "[]" | $JQ .result)
+
+printf "Chain ID        : %s (dec %s)\n" "$CHAIN_HEX" "$(h2d "$CHAIN_HEX")"
+printf "Block Number    : %s (dec %s)\n" "$BN_HEX" "$(h2d "$BN_HEX")"
+printf "Peer Count(EL)  : %s (dec %s)\n" "$PEERS_HEX" "$(h2d "$PEERS_HEX")"
+
+divider "Sync status (Execution Layer: eth_syncing)"
+SYNC=$(jsonrpc "$EL_HTTP_PORT" "eth_syncing" "[]" | $JQ .result)
+if [[ "$SYNC" == "false" ]]; then
+  echo "eth_syncing     : false (fully synced)"
+else
+  jsonrpc "$EL_HTTP_PORT" "eth_syncing" "[]" | $JQ '
+    .result
+    | {
+        startingBlock, currentBlock, highestBlock,
+        txIndexFinishedBlocks, txIndexRemainingBlocks
+      }'
+  SB=$(echo "$SYNC" | $JQ -r .startingBlock 2>/dev/null || echo "0x0")
+  CB=$(echo "$SYNC" | $JQ -r .currentBlock  2>/dev/null || echo "0x0")
+  HB=$(echo "$SYNC" | $JQ -r .highestBlock  2>/dev/null || echo "0x0")
+  printf "start/current/highest (dec): %s / %s / %s\n" "$(h2d "$SB")" "$(h2d "$CB")" "$(h2d "$HB")"
+fi
+
+divider "Latest block summary (EL: eth_getBlockByNumber latest)"
+jsonrpc "$EL_HTTP_PORT" "eth_getBlockByNumber" '["latest", false]' | $JQ '.result | {number, hash, timestamp, gasUsed, gasLimit, baseFeePerGas}'
+
+divider "Rollup node sync status (op-node: rollup_syncing)"
+ROLLUP=$(jsonrpc "$ON_HTTP_PORT" "rollup_syncing" "[]" | $JQ -r '.result // empty')
+if [[ -z "$ROLLUP" ]]; then
+  echo "rollup_syncing  : (no data or not supported)"
+else
+  jsonrpc "$ON_HTTP_PORT" "rollup_syncing" "[]" | $JQ .
+fi
+
+divider "Healthcheck / Metrics HTTP Status"
+printf "op-node healthz : %s (GET http://%s:%s/healthz)\n" "$(http_status "http://${HOST}:${ON_HEALTH_PORT}/healthz")" "$HOST" "$ON_HEALTH_PORT"
+printf "op-node metrics : %s (GET http://%s:%s/metrics)\n" "$(http_status "http://${HOST}:${ON_METRICS_PORT}/metrics")" "$HOST" "$ON_METRICS_PORT"
+printf "op-geth metrics : %s (GET http://%s:%s/metrics)\n" "$(http_status "http://${HOST}:${EL_METRICS_PORT}/metrics")" "$HOST" "$EL_METRICS_PORT"
+
+divider "Docker Compose status (reference)"
+if command -v sudo >/dev/null && sudo docker compose ps >/dev/null 2>&1; then
+  sudo docker compose ps
+else
+  echo "docker compose not installed or insufficient permissions, skipped."
+fi
+
+divider "Local endpoints"
+printf "EL RPC (HTTP)   : http://%s:%s\n" "$HOST" "$EL_HTTP_PORT"
+printf "EL RPC (WS)     : ws://%s:%s\n"   "$HOST" "$EL_WS_PORT"
+printf "Engine API      : http://%s:%s\n" "$HOST" "$ENGINE_PORT"
+printf "op-node RPC     : http://%s:%s\n" "$HOST" "$ON_HTTP_PORT"
+printf "op-node health  : http://%s:%s/healthz\n" "$HOST" "$ON_HEALTH_PORT"
+printf "metrics(op-node): http://%s:%s/metrics\n" "$HOST" "$ON_METRICS_PORT"
+printf "metrics(op-geth): http://%s:%s/metrics\n" "$HOST" "$EL_METRICS_PORT"
+
+echo
+```
+
+## Execute the status script
+
+```
+admin@Soneians:~/soneium-minato-node$ bash minato-status.bash
+Soneium Minato status @ 2025-08-18T10:38:16Z
+
+========== Basic Info (ChainID / BlockNumber / PeerCount) ==========
+Chain ID        : 0x79a (dec 1946)
+Block Number    : 0x1e7c5 (dec 124869)
+Peer Count(EL)  : 0x3 (dec 3)
+
+========== Sync status (Execution Layer: eth_syncing) ==========
+{
+  "startingBlock": "0x0",
+  "currentBlock": "0x1e7d4",
+  "highestBlock": "0xf69230",
+  "txIndexFinishedBlocks": "0x1e4b2",
+  "txIndexRemainingBlocks": "0x0"
+}
+start/current/highest (dec): 0 / 124879 / 16159280
+
+========== Latest block summary (EL: eth_getBlockByNumber latest) ==========
+{
+  "number": "0x1e7e9",
+  "hash": "0xc3f3c994d66203f6098e78ee16e8ca9b73eb5e4e297aad0ba470d26994cfc0b7",
+  "timestamp": "0x66b9abb2",
+  "gasUsed": "0xab72",
+  "gasLimit": "0x1c9c380",
+  "baseFeePerGas": "0xfc"
+}
+
+========== Rollup node sync status (op-node: rollup_syncing) ==========
+```
+
+
 
 # References
 
