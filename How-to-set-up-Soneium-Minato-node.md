@@ -187,7 +187,7 @@ aff7f23119ef   us-docker.pkg.dev/oplabs-tools-artifacts/images/op-geth:v1.101511
 
 
 ```
-admin@Soneians:~/soneium-minato-node$ cat minato-status.bash
+admin@Soneians:~/soneium-minato-node$ cat minato-status.bash 
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -245,16 +245,31 @@ SYNC=$(jsonrpc "$EL_HTTP_PORT" "eth_syncing" "[]" | $JQ .result)
 if [[ "$SYNC" == "false" ]]; then
   echo "eth_syncing     : false (fully synced)"
 else
+  # Print key fields (hex)
   jsonrpc "$EL_HTTP_PORT" "eth_syncing" "[]" | $JQ '
     .result
     | {
         startingBlock, currentBlock, highestBlock,
         txIndexFinishedBlocks, txIndexRemainingBlocks
       }'
+
+  # Calculate percentage
   SB=$(echo "$SYNC" | $JQ -r .startingBlock 2>/dev/null || echo "0x0")
   CB=$(echo "$SYNC" | $JQ -r .currentBlock  2>/dev/null || echo "0x0")
   HB=$(echo "$SYNC" | $JQ -r .highestBlock  2>/dev/null || echo "0x0")
-  printf "start/current/highest (dec): %s / %s / %s\n" "$(h2d "$SB")" "$(h2d "$CB")" "$(h2d "$HB")"
+
+  SB_DEC=$(h2d "$SB")
+  CB_DEC=$(h2d "$CB")
+  HB_DEC=$(h2d "$HB")
+
+  printf "start/current/highest (dec): %s / %s / %s\n" "$SB_DEC" "$CB_DEC" "$HB_DEC"
+
+  if [[ "$HB_DEC" -gt 0 ]]; then
+    PERCENT=$(( CB_DEC * 100 / HB_DEC ))
+    printf "Sync progress   : %d%%\n" "$PERCENT"
+  else
+    echo "Sync progress   : (unknown)"
+  fi
 fi
 
 divider "Latest block summary (EL: eth_getBlockByNumber latest)"
@@ -295,38 +310,37 @@ echo
 ## Execute the status script
 
 ```
-admin@Soneians:~/soneium-minato-node$ bash minato-status.bash
-Soneium Minato status @ 2025-08-18T10:38:16Z
+admin@Soneians:~/soneium-minato-node$ bash minato-status.bash 
+Soneium Minato status @ 2025-08-18T14:11:22Z
 
 ========== Basic Info (ChainID / BlockNumber / PeerCount) ==========
 Chain ID        : 0x79a (dec 1946)
-Block Number    : 0x1e7c5 (dec 124869)
+Block Number    : 0x1e0e85 (dec 1969797)
 Peer Count(EL)  : 0x3 (dec 3)
 
 ========== Sync status (Execution Layer: eth_syncing) ==========
 {
   "startingBlock": "0x0",
-  "currentBlock": "0x1e7d4",
-  "highestBlock": "0xf69230",
-  "txIndexFinishedBlocks": "0x1e4b2",
+  "currentBlock": "0x1e0e8a",
+  "highestBlock": "0xf6ac10",
+  "txIndexFinishedBlocks": "0x1e0cb2",
   "txIndexRemainingBlocks": "0x0"
 }
-start/current/highest (dec): 0 / 124879 / 16159280
+start/current/highest (dec): 0 / 1969799 / 16165904
+Sync progress   : 12%
 
 ========== Latest block summary (EL: eth_getBlockByNumber latest) ==========
 {
-  "number": "0x1e7e9",
-  "hash": "0xc3f3c994d66203f6098e78ee16e8ca9b73eb5e4e297aad0ba470d26994cfc0b7",
-  "timestamp": "0x66b9abb2",
-  "gasUsed": "0xab72",
+  "number": "0x1e0e98",
+  "hash": "0x44c992ec82575b976b06a022bdc5179edadbbd07d24387ab9120f68f64fb10bb",
+  "timestamp": "0x66f1f910",
+  "gasUsed": "0x22dbc",
   "gasLimit": "0x1c9c380",
-  "baseFeePerGas": "0xfc"
+  "baseFeePerGas": "0x100"
 }
 
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
-
-
 
 # References
 
