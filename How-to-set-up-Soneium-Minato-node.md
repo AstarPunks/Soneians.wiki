@@ -2,7 +2,7 @@
 
  * I am paying my respect to Rahul, the Soneians Guardian, by setting my region to Mumbai, India. ヽ(´ー`)ノ
 
-<img width="209" height="45" alt="image" src="https://github.com/user-attachments/assets/07d4b81b-913a-400b-ba31-b87f785ce7bc" />
+<img width="150" height="40" alt="image" src="https://github.com/user-attachments/assets/3277361c-c6c1-4fe2-aa81-f02949eef132" />
 
  * I always choose Debian as my Linux distribution.
 
