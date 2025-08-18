@@ -63,6 +63,38 @@ tmpfs           6.0G     0  6.0G   0% /run/user/1000
 
 According to the official documentation, instructions for building a Minato node using binaries are expected to be released soon, but as of 2025/08/18 only the installation method using Docker and Docker Compose is provided, so we will follow that method.
 
+## Installing Docker
+
+```
+# 1. Update package information
+sudo apt-get update
+
+# 2. Install required packages
+sudo apt-get install -y ca-certificates curl gnupg
+
+# 3. Create directory for Docker GPG key
+sudo install -m 0755 -d /etc/apt/keyrings
+
+# 4. Obtain Docker GPG key
+curl -fsSL https://download.docker.com/linux/debian/gpg | sudo tee /etc/apt/keyrings/docker.asc > /dev/null
+
+# 5. Assign appropriate permissions to the GPG key
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+# 6. Add Docker repository (corrected for Debian, not Ubuntu)
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 7. Update package information
+sudo apt-get update
+
+# 8. Install Docker-related packages
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+```
+
 
 
 # Build a Soneium Minato node
