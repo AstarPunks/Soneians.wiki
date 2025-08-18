@@ -41,6 +41,12 @@ permitted by applicable law.
 admin@ip-172-31-34-45:~$
 ```
 
+# Installing Docker and Docker Compose
+
+ * According to the official documentation, instructions for building a Minato node using binaries are expected to be released soon, but as of 2025/08/18 only the installation method using Docker and Docker Compose is provided, so we will follow that method.
+
+
+
 # Build a Soneium Minato node
 
 # References
