@@ -10,28 +10,25 @@
 
  * As for the instance type, I choose **i3.2xlarge**, as recommended in the official documentation.
 
-<img width="1001" height="152" alt="image" src="https://github.com/user-attachments/assets/5eadb946-909b-43fe-8acb-fbd6a7ba73f2" />
-
-<img width="1084" height="212" alt="image" src="https://github.com/user-attachments/assets/b9329d42-9769-4265-a9dd-5df6592068bd" />
+<img width="1096" height="216" alt="image" src="https://github.com/user-attachments/assets/0e8c22cc-94eb-4a2a-9f4f-51a554108843" />
 
  * Create a key pair and leave the network settings as default.
 
-<img width="1091" height="183" alt="image" src="https://github.com/user-attachments/assets/ba53b7d8-4eae-4a4a-a8ef-7483fd6a717d" />
+<img width="1095" height="828" alt="image" src="https://github.com/user-attachments/assets/6c75f8ec-5e2f-4da1-a114-443216e8ed77" />
 
-<img width="1084" height="630" alt="image" src="https://github.com/user-attachments/assets/0c6fb6dd-48b3-4358-b900-86ef65b5861a" />
+ * I will prepare a 1000GB disk size this time.
 
- * I will prepare a 100GB disk size this time.
-
-<img width="1088" height="495" alt="image" src="https://github.com/user-attachments/assets/e69f9643-514a-4e1b-8fc8-a1c18318842a" />
+<img width="1090" height="475" alt="image" src="https://github.com/user-attachments/assets/94e35619-72f4-48bb-9421-831c66fad118" />
 
  * Let’s check the information of the EC2 instance that was finally created.
 
-<img width="1395" height="673" alt="image" src="https://github.com/user-attachments/assets/a791dcf8-a5e1-4a32-8252-ecaa9bcc167a" />
+<img width="1404" height="587" alt="image" src="https://github.com/user-attachments/assets/9479de51-b402-440c-8922-fc88157be234" />
 
  * If you can connect to the instance you built via SSH, the EC2 instance setup is complete!
 
 ```
-$ ssh admin@15.206.146.171 -i keys/Soneians.pem
+$ ssh admin@3.109.4.176 -i keys/Soneians.pem
+Linux ip-172-31-44-38 6.1.0-32-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.129-1 (2025-03-06) x86_64
 
 The programs included with the Debian GNU/Linux system are free software;
 the exact distribution terms for each program are described in the
@@ -39,7 +36,8 @@ individual files in /usr/share/doc/*/copyright.
 
 Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
 permitted by applicable law.
-admin@ip-172-31-44-73:~$
+Last login: Mon Aug 18 14:48:43 2025 from 210.143.72.53
+admin@ip-172-31-44-38:~$ 
 ```
 
  * Let’s also make sure to check the initial installation state!
