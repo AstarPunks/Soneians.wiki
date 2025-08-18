@@ -129,11 +129,9 @@ admin@Soneians:~/soneium-minato-node$ openssl rand -hex 32 > jwt.txt
 ## Create a `.env` file
 
 ```
-admin@Soneians:~/soneium-minato-node$ cp sample.env .env
-(editting)
 admin@Soneians:~/soneium-minato-node$ diff -ur sample.env .env
 --- sample.env  2025-08-06 09:23:47.000000000 +0000
-+++ .env        2025-08-18 10:00:44.065039669 +0000
++++ .env        2025-08-18 16:10:49.082893179 +0000
 @@ -1,5 +1,5 @@
 -L1_URL=https://sepolia-l1.url
 -L1_BEACON=https://sepolia-beacon-l1.url
@@ -147,7 +145,7 @@ admin@Soneians:~/soneium-minato-node$ diff -ur sample.env .env
  P2P_DISCOVERY_PATH=/data/optimism/p2p.db
  P2P_PEERSTORE_PATH=/data/optimism/p2p-peerstore.db
 -P2P_ADVERTISE_IP=<Node Public IP>
-+P2P_ADVERTISE_IP=15.206.146.171
++P2P_ADVERTISE_IP=3.109.4.176
  OP_NODE_P2P_PEER_BANNING=false
  METRICS_ENABLED=true
 -METRICS_PORT=7310
