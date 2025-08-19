@@ -8,7 +8,7 @@
 
 <img width="1088" height="691" alt="image" src="https://github.com/user-attachments/assets/5b45c3f1-78e3-4651-856d-9099f23be961" />
 
- * As for the instance type, I choose **i3.2xlarge**, as recommended in the official documentation.
+ * As for the instance type, I choose **i3.2xlarge**, as recommended in the [official documentation](https://docs.soneium.org/docs/builders/node).
 
 <img width="1096" height="216" alt="image" src="https://github.com/user-attachments/assets/0e8c22cc-94eb-4a2a-9f4f-51a554108843" />
 
@@ -127,7 +127,15 @@ admin@Soneians:~/soneium-minato-node$ openssl rand -hex 32 > jwt.txt
 
 ## Create a `.env` file
 
+I copied `sample.env` as `.env` and rewrote the following three items.
+
+ * L1_URL
+ * L1_BEACON
+ * P2P_ADVERTISE_IP
+
 ```
+admin@Soneians:~/soneium-minato-node$ cp sample.env .env
+(Editting)
 admin@Soneians:~/soneium-minato-node$ diff -ur sample.env .env
 --- sample.env  2025-08-06 09:23:47.000000000 +0000
 +++ .env        2025-08-18 16:10:49.082893179 +0000
