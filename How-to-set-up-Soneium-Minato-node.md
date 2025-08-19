@@ -8,9 +8,10 @@
 
 <img width="1088" height="691" alt="image" src="https://github.com/user-attachments/assets/5b45c3f1-78e3-4651-856d-9099f23be961" />
 
- * As for the instance type, I choose **i3.2xlarge**, as recommended in the [official documentation](https://docs.soneium.org/docs/builders/node).
+ * The [official documentation](https://docs.soneium.org/docs/builders/node) recommends i3.2xlarge (8 vCPUs, 61GB RAM, with NVMe), but this costs around \$600 per month and I believe it’s overkill for personal testing purposes. Therefore, I chose m6i.xlarge (4 vCPUs, 16GB RAM), prioritizing cost performance.
 
-<img width="1096" height="216" alt="image" src="https://github.com/user-attachments/assets/0e8c22cc-94eb-4a2a-9f4f-51a554108843" />
+
+<img width="1125" height="535" alt="image" src="https://github.com/user-attachments/assets/9b8bee84-e23b-4fe1-9a6a-bff397e4f340" />
 
  * Create a key pair and leave the network settings as default.
 
@@ -354,22 +355,6 @@ However, this is most likely clearly over-spec, so if it is just a test environm
 It’s likely that the following instance types will also be sufficient for test purposes.
 
 <img width="1098" height="209" alt="image" src="https://github.com/user-attachments/assets/d6eb9a7e-d486-45c3-b1ac-74102f2838e3" />
-
-<img width="544" height="524" alt="image" src="https://github.com/user-attachments/assets/91cbebd9-501d-4bb3-ba60-c8e09ef83bd9" />
-
-<img width="1131" height="544" alt="image" src="https://github.com/user-attachments/assets/13c2522a-ea0e-4030-aa70-aa9a69fdb5d1" />
-
-```
-admin@Soneians:~$ df -h
-Filesystem       Size  Used Avail Use% Mounted on
-udev             7.7G     0  7.7G   0% /dev
-tmpfs            1.6G  468K  1.6G   1% /run
-/dev/nvme0n1p1   1.3T  1.1G  1.2T   1% /
-tmpfs            7.7G     0  7.7G   0% /dev/shm
-tmpfs            5.0M     0  5.0M   0% /run/lock
-/dev/nvme0n1p15  124M   12M  113M  10% /boot/efi
-tmpfs            1.6G     0  1.6G   0% /run/user/1000
-```
 
 
 # References
