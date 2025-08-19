@@ -1,87 +1,117 @@
-# 完成版
-
 ```
 (() => {
-  /******************************************************************
-   * Discord Logger (fixed channel, JST daily append, safe write)
-   * - Target channel: 1260952178604904522
-   * - Filename: soneians-general-YYYYMMDD.html (JST)
-   * - File System Access API (choose folder once)
-   * - Robust append (write queue / verify / rollback)
-   * - Backfill after restart, dedup by messageId (BigInt-safe)
-   * - Draggable GUI, optional “auto tiny scroll to bottom”
-   ******************************************************************/
+  /*************************************************************************
+   * Discord Daily Logger (Auto channel detect, JST daily append, resume)
+   * - Chrome/Brave + File System Access API
+   * - GUI (draggable), safe append with verification/rollback
+   * - Filters strictly to the current channel (ignores DM/others)
+   *************************************************************************/
 
-  /* =============== Config =============== */
-  const TARGET_CHANNEL_ID = '1260952178604904522';
-  const FILE_PREFIX = 'soneians-general';
-  const KEY_NS = `DiscLog:${TARGET_CHANNEL_ID}`;
-
-  /* =============== Safe storage (no-degrade) =============== */
+  /* ====================== Safe storage (fallbacks) ====================== */
   const storage = (() => {
-    try {
-      const s = window.localStorage;
-      const k = '__disc_test__'; s.setItem(k,'1'); s.removeItem(k);
-      return s;
-    } catch {
-      try {
-        const s = window.sessionStorage;
-        const k = '__disc_test__'; s.setItem(k,'1'); s.removeItem(k);
-        console.warn('[DiscordLogger] localStorage不可 → sessionStorage使用');
-        return s;
-      } catch {
-        console.warn('[DiscordLogger] Storage不可 → メモリのみ（永続なし）');
-        const mem = {};
-        return {
-          getItem: k => (k in mem ? mem[k] : null),
-          setItem: (k,v) => { mem[k] = String(v); },
-          removeItem: k => { delete mem[k]; }
-        };
-      }
-    }
+    try { const s=localStorage; const k='__ok__'; s.setItem(k,'1'); s.removeItem(k); return s; }
+    catch { try { const s=sessionStorage; const k='__ok__'; s.setItem(k,'1'); s.removeItem(k);
+      console.warn('[Logger] localStorage blocked → sessionStorage'); return s; }
+      catch { console.warn('[Logger] Storage blocked → memory only (no persistence)');
+        const mem={}; return {getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v);},removeItem:k=>{delete mem[k];}}; } }
   })();
 
-  /* =============== Helpers =============== */
+  /* =============================== Utils =============================== */
   const esc = s => (s||'').replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
   const txt = el => (el ? (el.innerText || el.textContent || '').trim() : '');
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const sleep = ms => new Promise(r=>setTimeout(r,ms));
   const toAbs = src => { try { return new URL(src, location.origin).href; } catch { return src; } };
-  const safeBig = v => { try { return BigInt(String(v)); } catch { return null; } };
+  const slug = (s) => (s||'')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .replace(/[\s\u3000]+/g,'-')
+    .replace(/[^a-zA-Z0-9\-_.]+/g,'-')
+    .replace(/\-+/g,'-')
+    .replace(/^\-+|\-+$/g,'')
+    .toLowerCase() || 'unknown';
 
-  // JST -> yyyymmdd
-  const ymdJST = (dateLike) => {
-    const d = dateLike ? new Date(dateLike) : new Date();
-    const parts = new Intl.DateTimeFormat('ja-JP', {
-      timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).formatToParts(d);
-    const y = parts.find(p=>p.type==='year').value;
-    const m = parts.find(p=>p.type==='month').value;
-    const da = parts.find(p=>p.type==='day').value;
-    return `${y}${m}${da}`;
+  // JST YYYYMMDD
+  const ymdJST = (dateIso) => {
+    const d = dateIso ? new Date(dateIso) : new Date();
+    const fmt = new Intl.DateTimeFormat('ja-JP', { timeZone:'Asia/Tokyo', year:'numeric', month:'2-digit', day:'2-digit' });
+    const [y,m,d2] = fmt.formatToParts(d).reduce((o,p)=>{ if(p.type==='year')o[0]=p.value; if(p.type==='month')o[1]=p.value; if(p.type==='day')o[2]=p.value; return o;},['','','']);
+    return `${y}${m}${d2}`;
   };
-  const fileNameFor = iso => `${FILE_PREFIX}-${ymdJST(iso)}.html`;
 
-  // 現在のチャンネルIDをパスから
-  const parts = location.pathname.split('/').filter(Boolean); // ["channels","<guild>","<channel>",...]
-  const currentChannelId = parts[2] || '';
+  // Robust channel context
+  const getContext = () => {
+    const parts = location.pathname.split('/').filter(Boolean); // ["channels","<guild>","<channel>",...]
+    const guildPart = parts[1] || '@me';
+    const channelId = parts[2] || '';
+    const baseUrl = `${location.origin}/channels/${guildPart}/${channelId}`;
 
-  /* =============== Content renderers (media/code/links/quotes) =============== */
+    // Try to read server name
+    let guildName = '';
+    try {
+      // Guild header tooltip/aria-label often contains server name; fallback to selected item
+      const sel = document.querySelector('[class*="guilds"] [class*="selected"] [aria-label]');
+      guildName = sel?.getAttribute('aria-label') || '';
+      // strip counts like "ServerName, 未読 ..."
+      guildName = guildName.replace(/,.*$/, '');
+    } catch {}
+
+    // Try to read channel name from top bar
+    let channelName = '';
+    try {
+      const cand = document.querySelector('h1,[role="heading"][aria-level="1"]');
+      if (cand) channelName = txt(cand);
+      if (!channelName) {
+        const title = document.querySelector('[class*="titleText"], [class*="channelName"], [class*="container"] [class*="title"]');
+        channelName = txt(title);
+      }
+      // Cleanup leading symbols like "#" etc.
+      channelName = channelName.replace(/^[#\s]+/,'');
+    } catch {}
+
+    // If guildName empty and path is @me, mark DM
+    if (!guildName) guildName = (guildPart === '@me') ? 'dm' : guildPart;
+
+    const guildSlug = slug(guildName);
+    const chSlug = channelName ? slug(channelName) : channelId || 'unknown';
+    const fileStem = `${guildSlug}-${chSlug}`; // e.g., soneians-general
+
+    return { guildPart, channelId, baseUrl, guildName, channelName, fileStem };
+  };
+
+  // Detect URL changes to switch target automatically
+  let lastHref = location.href;
+  const onUrlChange = (cb) => {
+    new MutationObserver(() => {
+      if (location.href !== lastHref) {
+        lastHref = location.href;
+        cb();
+      }
+    }).observe(document, {subtree:true, childList:true});
+    window.addEventListener('popstate', cb, true);
+    window.addEventListener('hashchange', cb, true);
+  };
+
+  /* ============================ Renderers ============================== */
   const renderMediaTag = (el) => {
-    if (el.closest('[class*="reactions"]')) return ''; // reactionの絵文字は除外
+    if (el.closest('[class*="reactions"]')) return ''; // ignore reactions
     const tag = el.tagName.toLowerCase();
 
     if (tag === 'video') {
       const src = el.getAttribute('src') || el.querySelector('source')?.getAttribute('src') || '';
       if (!src) return '';
       const abs = /^https?:|^data:/.test(src) ? src : toAbs(src);
-      return `<div class="media-wrap"><video class="gif-video" src="${abs}" loop autoplay muted playsinline controls></video></div>`;
+      return `<div class="media-wrap">
+        <video class="gif-video" src="${abs}" loop autoplay muted playsinline controls></video>
+      </div>`;
     }
+
     if (tag === 'img') {
       const cls = (el.getAttribute('class') || '').toLowerCase();
-      const isEmoji = cls.includes('emoji');
+      const isEmoji   = cls.includes('emoji');
       const isSticker = !!el.closest('[class*="sticker"], [class*="Sticker"]');
-
       let src = el.getAttribute('src') || el.src || '';
+
+      // In-app /assets emoji → text fallback
       if (isEmoji && (!src || src.startsWith('/assets/'))) {
         const ch = el.getAttribute('alt') || el.getAttribute('aria-label') || '';
         return ch ? `<span class="emoji-fallback">${esc(ch)}</span>` : '';
@@ -89,10 +119,13 @@
       if (!src) return '';
       if (!/^https?:|^data:|^\/\//.test(src)) src = toAbs(src);
 
-      const isGif = /\.gif($|\?)/i.test(src) || /format=gif/i.test(src);
-      const klass = isSticker ? 'sticker-img' : (isEmoji ? 'emoji-img' : (isGif ? 'gif-img' : 'msg-img'));
+      const isGifLike = /\.gif($|\?)/i.test(src) || /format=gif/i.test(src);
+      const useClass = isSticker ? 'sticker-img' : (isEmoji ? 'emoji-img' : (isGifLike ? 'gif-img' : 'msg-img'));
       const alt = esc(el.getAttribute('alt') || '');
-      return `<a href="${src}" target="_blank" rel="noopener" class="media-wrap"><img src="${src}" alt="${alt}" class="${klass}"></a>`;
+
+      return `<a href="${src}" target="_blank" rel="noopener" class="media-wrap">
+        <img src="${src}" alt="${alt}" class="${useClass}">
+      </a>`;
     }
     return '';
   };
@@ -112,7 +145,8 @@
       return `<code class="inline-code">${esc(node.innerText)}</code>`;
     }
     if (tag === 'blockquote') {
-      return `<blockquote>${Array.from(node.childNodes).map(renderNode).join('')}</blockquote>`;
+      const inner = Array.from(node.childNodes).map(renderNode).join('');
+      return `<blockquote>${inner}</blockquote>`;
     }
     if (tag === 'a') {
       const href = node.getAttribute('href') || '#';
@@ -123,13 +157,17 @@
     if (tag === 'img' || tag === 'video') return renderMediaTag(node);
 
     const blockTags = new Set(['p','div','ul','ol','li']);
-    const inner = Array.from(node.childNodes).map(renderNode).join('');
-    return blockTags.has(tag) ? `<div>${inner}</div>` : inner;
+    const rendered = Array.from(node.childNodes).map(renderNode).join('');
+    return blockTags.has(tag) ? `<div>${rendered}</div>` : rendered;
   };
 
-  const nodeToRow = (node, baseUrl) => {
+  const nodeToRow = (node, ctx) => {
+    // Filter strictly to current channel by data-list-item-id
+    const rawId = node.getAttribute('data-list-item-id') || '';
+    if (!rawId.includes(`chat-messages-${ctx.channelId}-`)) return null;
+
     // messageId
-    let messageId = node.getAttribute('data-list-item-id')?.match(/-(\d+)$/)?.[1] || '';
+    let messageId = rawId.match(/-(\d+)$/)?.[1] || '';
     if (!messageId) {
       const idCand =
         node.querySelector('[id^="message-content-"]') ||
@@ -137,7 +175,9 @@
         node.querySelector('[id*="message-username"]');
       messageId = idCand?.id?.match(/(\d{16,})$/)?.[1] || '';
     }
-    const msgUrl = messageId ? `${baseUrl}/${messageId}` : '';
+    if (!messageId) return null;
+
+    const messageUrl = `${ctx.baseUrl}/${messageId}`;
 
     // author
     const h3 = node.querySelector('h3');
@@ -145,11 +185,12 @@
       h3?.querySelector('[class*="username_"]')?.innerText ||
       h3?.querySelector('.username_c19a55')?.innerText || '';
 
-    // time
+    // time JST + ISO
     const t = node.querySelector('time');
-    let iso = '', timeJST = '';
+    let timeJST = '', dateIso = '';
     if (t) {
-      iso = t.getAttribute('datetime') || '';
+      const iso = t.getAttribute('datetime');
+      dateIso = iso || '';
       timeJST = iso ? new Date(iso).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}) : (t.innerText || '');
     }
 
@@ -169,18 +210,17 @@
       if (replyAuthor && !/^@/.test(replyAuthor)) replyAuthor = '@' + replyAuthor;
     }
 
-    // body
+    // main content
     let contentEl = node.querySelector('[id^="message-content-"]:not([class*="repliedTextContent"])')
-                 || node.querySelector('[class*="messageContent"]:not([class*="repliedTextContent"])');
+                   || node.querySelector('[class*="messageContent"]:not([class*="repliedTextContent"])');
     if (replyWrap && contentEl && replyWrap.contains(contentEl)) contentEl = null;
 
     let contentHTML = contentEl ? Array.from(contentEl.childNodes).map(renderNode).join('') : esc(txt(node));
 
-    // attachments (outside)
+    // attachments
     const accessories =
       node.querySelector('[id^="message-accessories-"]') ||
       node.querySelector('[class*="container_"][class*="accessor"], [class*="attachment"]');
-
     let mediaHTML = '';
     const mediaCandidates = [
       ...node.querySelectorAll('video'),
@@ -195,10 +235,11 @@
     });
     mediaCandidates.forEach(el => { mediaHTML += renderMediaTag(el); });
 
+    // de-dup reply preview
     if (replyPreview) {
       const plain = (contentEl ? contentEl.innerText : '') || '';
       if (plain.trim().startsWith(replyPreview.trim())) {
-        const rest = plain.replace(replyPreview,'').trim();
+        const rest = plain.replace(replyPreview, '').trim();
         contentHTML = `<div>${esc(rest)}</div>`;
       }
     }
@@ -208,8 +249,8 @@
         ${avatar ? `<img class="avatar" src="${avatar}" alt="">` : `<div class="avatar"></div>`}
         <div style="flex:1">
           <div class="meta">
-            <span class="author">${esc(author||'')}</span>
-            ${timeJST ? ` · <span class="time">${msgUrl ? `<a href="${msgUrl}" target="_blank" rel="noopener">${esc(timeJST)}</a>` : esc(timeJST)}</span>` : ``}
+            <span class="author">${esc(author || '')}</span>
+            ${timeJST ? ` · <span class="time"><a href="${messageUrl}" target="_blank" rel="noopener">${esc(timeJST)}</a></span>` : ``}
           </div>
           ${replyPreview ? `<div class="reply">↩︎ <strong>${esc(replyAuthor||'@unknown')}</strong>: ${esc(replyPreview)}</div>` : ``}
           <div class="content">
@@ -218,10 +259,10 @@
           </div>
         </div>
       </div>`;
-    return { messageId, iso, html };
+    return { messageId, messageUrl, author, timeJST, dateIso, html };
   };
 
-  /* =============== HTML skeleton / CSS =============== */
+  /* ============================= CSS & HTML ============================ */
   const CSS = `
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;background:#0b0f14;color:#e6edf3;margin:0}
 .wrap{max-width:960px;margin:0 auto;padding:24px}
@@ -245,6 +286,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-s
 .gif-video{max-width:460px;max-height:340px;border-radius:6px;display:block;background:#000}
 a{color:#7aa2f7;text-decoration:none}
 `;
+
   const skeleton = (title, channelUrl) => `<!doctype html><meta charset="utf-8">
 <title>${esc(title)}</title>
 <style>${CSS}</style>
@@ -256,251 +298,247 @@ a{color:#7aa2f7;text-decoration:none}
   <!--LOG-APPEND-POINT-->
 </div>`;
 
-  /* =============== File System Access (safe append) =============== */
+  /* ======================= File System Access ========================== */
   let dirHandle = null;
-  const ensureFS = async () => {
-    if (!('showDirectoryPicker' in window)) throw new Error('File System Access API が必要です（Chrome/Brave）。');
-    if (!dirHandle) dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+  const ensureFsApi = () => {
+    if (!('showDirectoryPicker' in window)) throw new Error('この機能は Chrome/Brave の File System Access API が必要です。');
   };
-  const getFileHandle = async (name) => dirHandle.getFileHandle(name, { create: true });
-  const readText = async fh => { try { const f = await fh.getFile(); return await f.text(); } catch { return ''; } };
+  const pickDir = async () => {
+    ensureFsApi();
+    dirHandle = await window.showDirectoryPicker({ mode:'readwrite' });
+    storage.setItem(`discLogger:granted`, '1');
+  };
+  const ensureDir = async () => {
+    if (dirHandle) return;
+    if (!storage.getItem('discLogger:granted')) throw new Error('最初に「フォルダ選択」を押してください。');
+  };
+  const getHandle = async (name) => dirHandle.getFileHandle(name, { create:true });
+  const readText = async (fh) => { try { const f=await fh.getFile(); return await f.text(); } catch { return ''; } };
 
-  const writeQueues = new Map(); // name -> promise
-  const safeWrite = async (name, text) => {
-    const prev = writeQueues.get(name) || Promise.resolve();
+  // Write queue per file + verify + rollback (protects against zero-byte)
+  const writeQueues = new Map(); // fileName -> Promise
+  const safeWrite = async (fileName, text, {retries=3} = {}) => {
+    const prev = writeQueues.get(fileName) || Promise.resolve();
     const job = prev.then(async () => {
-      const fh = await getFileHandle(name);
+      const fh = await getHandle(fileName);
 
       // backup
       let backup = '';
       try { const f = await fh.getFile(); backup = await f.text(); } catch {}
 
-      // write & verify
-      for (let i=0;i<3;i++) {
+      for (let i=0; i<=retries; i++) {
         try {
           const w = await fh.createWritable({ keepExistingData: false });
           await w.write(text);
           await w.close();
 
-          const vfh = await getFileHandle(name);
-          const vf = await vfh.getFile();
-          if (vf.size === 0) throw new Error('zero-byte after write');
-
-          // quick verify marker if skeleton expected
-          if (text.includes('<!--LOG-APPEND-POINT-->')) {
-            const vt = await vf.text();
-            if (!vt.includes('<!--LOG-APPEND-POINT-->')) throw new Error('marker lost');
+          // verify
+          const check = await (await getHandle(fileName)).getFile();
+          if (check.size === 0) throw new Error('zero-byte after write');
+          const body = await check.text();
+          if (!body.includes('<!--LOG-APPEND-POINT-->') && !body.includes('<div class="msg"')) {
+            throw new Error('verification failed: marker/body missing');
           }
           return;
         } catch (e) {
-          if (i === 2) {
+          if (i === retries) {
             // rollback
             try {
-              const rfh = await getFileHandle(name);
-              const w2 = await rfh.createWritable({ keepExistingData: false });
+              const fh2 = await getHandle(fileName);
+              const w2 = await fh2.createWritable({ keepExistingData: false });
               await w2.write(backup);
               await w2.close();
             } catch {}
             throw e;
           }
-          await sleep(200 * (i+1));
+          await sleep(200*(i+1));
         }
       }
     });
-    writeQueues.set(name, job.catch(()=>{}));
+    writeQueues.set(fileName, job.catch(()=>{}));
     return job;
   };
 
-  const appendRowsByDay = async (rows, baseUrl) => {
+  /* ============================ Per-channel ============================ */
+  let ctx = getContext();
+  let CH_KEY = () => `discLogger:${ctx.guildPart}:${ctx.channelId}`;
+  const dailyFileName = (ymd) => `${ctx.fileStem}-${ymd}.html`; // e.g., soneians-general-20250818.html (JST)
+
+  const appendRowsToDaily = async (rows) => {
     if (!rows.length) return;
-    await ensureFS();
-
-    const byDay = new Map(); // ymd -> html[]
+    await ensureDir();
+    const byDay = new Map();
     for (const r of rows) {
-      const ymd = ymdJST(r.iso || Date.now());
-      if (!byDay.has(ymd)) byDay.set(ymd, []);
-      byDay.get(ymd).push(r.html);
+      const ymd = ymdJST(r.dateIso);
+      (byDay.get(ymd) || byDay.set(ymd, []).get(ymd)).push(r.html);
     }
-
     const marker = '<!--LOG-APPEND-POINT-->';
     for (const [ymd, list] of byDay.entries()) {
-      const name = `${FILE_PREFIX}-${ymd}.html`;
-      const fh = await getFileHandle(name);
+      const name = dailyFileName(ymd);
+      const fh = await getHandle(name);
       let cur = await readText(fh);
-      if (!cur) cur = skeleton(`Discord Channel Snapshot ${ymd} (JST)`, baseUrl);
+      if (!cur) {
+        const title = `${ctx.guildName || ctx.guildPart} / ${ctx.channelName || ctx.channelId} ${ymd} (JST)`;
+        cur = skeleton(title, ctx.baseUrl);
+      }
       const next = cur.includes(marker) ? cur.replace(marker, `${list.join('\n')}\n${marker}`) : (cur + list.join('\n'));
       await safeWrite(name, next);
     }
   };
 
-  /* =============== State & dedup =============== */
+  /* ============================ State / dedup =========================== */
   const state = {
-    lastId: storage.getItem(`${KEY_NS}:lastId`) || '',
-    seen: (()=>{ try { return new Set(JSON.parse(storage.getItem(`${KEY_NS}:seen`)||'[]')); } catch { return new Set(); } })()
+    lastId: storage.getItem(`${CH_KEY()}:lastId`) || '',
+    seen: (()=>{ try{ return new Set(JSON.parse(storage.getItem(`${CH_KEY()}:seen`)||'[]')); }catch{ return new Set(); } })()
   };
   const remember = (rows) => {
     let maxId = state.lastId;
     for (const r of rows) {
       if (!r.messageId) continue;
       state.seen.add(r.messageId);
-      if (!maxId) { maxId = r.messageId; continue; }
-      const A = safeBig(r.messageId), B = safeBig(maxId);
-      if (A!==null && B!==null && A > B) maxId = r.messageId;
+      if (!maxId || BigInt(r.messageId) > BigInt(maxId)) maxId = r.messageId;
     }
-    // trim
-    if (state.seen.size > 25000) state.seen = new Set(Array.from(state.seen).slice(-18000));
-    storage.setItem(`${KEY_NS}:lastId`, maxId || '');
-    storage.setItem(`${KEY_NS}:seen`, JSON.stringify(Array.from(state.seen)));
+    // cap memory
+    if (state.seen.size > 30000) state.seen = new Set(Array.from(state.seen).slice(-20000));
+    storage.setItem(`${CH_KEY()}:lastId`, maxId || '');
+    storage.setItem(`${CH_KEY()}:seen`, JSON.stringify(Array.from(state.seen)));
     state.lastId = maxId || state.lastId;
   };
 
-  /* =============== Collect / Observe =============== */
-  const baseUrl = `${location.origin}/channels/${parts[1] || '@me'}/${currentChannelId}`;
-  const qMessages = () => document.querySelectorAll('div[role="article"][class*="message_"], div[role="article"].message__5126c');
+  const clearStateForNewChannel = () => {
+    // do not clear persisted keys; switch handles by CH_KEY()
+    // reload state for new channel
+    state.lastId = storage.getItem(`${CH_KEY()}:lastId`) || '';
+    try { state.seen = new Set(JSON.parse(storage.getItem(`${CH_KEY()}:seen`)||'[]')); }
+    catch { state.seen = new Set(); }
+  };
 
-  const collectNewVisible = () => {
+  /* =========================== Collect/Observe ========================== */
+  const qMsg = 'div[role="article"][class*="message_"], div[role="article"].message__5126c';
+
+  const collectVisible = () => {
+    const nodes = document.querySelectorAll(qMsg);
     const out = [];
-    qMessages().forEach(n => {
-      const row = nodeToRow(n, baseUrl);
-      if (!row.messageId) return;
+    nodes.forEach(n => {
+      const row = nodeToRow(n, ctx);
+      if (!row) return;
       if (state.seen.has(row.messageId)) return;
       out.push(row);
     });
     out.sort((a,b) => {
-      const A = safeBig(a.messageId), B = safeBig(b.messageId);
-      if (A===null || B===null) return 0;
+      const A = BigInt(a.messageId), B = BigInt(b.messageId);
       return A < B ? -1 : A > B ? 1 : 0;
     });
     return out;
   };
 
-  const scrollerEl = () => document.querySelector('[class*="scrollerBase"]') || document.querySelector('[data-list-id="chat-messages"]')?.parentElement;
+  let observer = null, running = false;
 
-  let observer = null, running = false, autoBottom = true;
   const startLive = () => {
     if (running) return;
     running = true;
     observer = new MutationObserver(async () => {
-      const rows = collectNewVisible();
+      const rows = collectVisible();
       if (!rows.length) return;
-      try {
-        await appendRowsByDay(rows, baseUrl);
-        remember(rows);
-        setStatus(`記録中… lastId: ${state.lastId}`);
-        if (autoBottom) {
-          const sc = scrollerEl(); if (sc) sc.scrollBy({ top: 40, behavior: 'smooth' });
-        }
-      } catch (e) {
-        console.warn('[DiscordLogger] write error:', e);
-      }
+      try { await appendRowsToDaily(rows); remember(rows); setStatus(`記録中… lastId: ${state.lastId}`); }
+      catch(e){ console.warn('[Logger]', e); }
     });
-    observer.observe(document.body, { childList: true, subtree: true });
-    console.log('🔴 Discord Logger: live started');
+    observer.observe(document.body, { childList:true, subtree:true });
+    console.log('🔴 Logger: live started for', ctx.fileStem);
   };
-  const stopLive = () => { running = false; if (observer){observer.disconnect(); observer=null;} console.log('⏸️ Discord Logger: stopped'); };
+  const stopLive = () => { running=false; if (observer){observer.disconnect(); observer=null;} console.log('⏸️ Logger: stopped'); };
 
-  const backfillSinceLast = async (maxSteps=600) => {
+  const scrollerEl = () => document.querySelector('[class*="scrollerBase"]') || document.querySelector('[data-list-id="chat-messages"]')?.parentElement;
+
+  const backfillSinceLast = async (maxSteps=800) => {
+    setStatus('回収中…');
     let steps=0;
     while (steps++ < maxSteps) {
-      const rows = collectNewVisible().filter(r => {
-        if (!state.lastId) return true;
-        const A = safeBig(r.messageId), B = safeBig(state.lastId);
-        return (A!==null && B!==null) ? A > B : true;
-      });
-      if (rows.length) { await appendRowsByDay(rows, baseUrl); remember(rows); }
-
+      const rows = collectVisible().filter(r => !state.lastId || BigInt(r.messageId) > BigInt(state.lastId));
+      if (rows.length) { await appendRowsToDaily(rows); remember(rows); }
       const sc = scrollerEl(); if (!sc) break;
       sc.scrollTo({ top: 0, behavior: 'auto' });
-      await sleep(800);
+      await sleep(900);
 
-      // 充分戻ったら終了判定
-      let minId = null;
-      qMessages().forEach(n=>{
+      // stop if oldest visible <= lastId (we reached already saved range)
+      let minId=null;
+      document.querySelectorAll(qMsg).forEach(n=>{
         const id = n.getAttribute('data-list-item-id')?.match(/-(\d+)$/)?.[1];
-        if (id) minId = !minId ? id : ((safeBig(id) < safeBig(minId)) ? id : minId);
+        if (id) minId = !minId ? id : (BigInt(id) < BigInt(minId) ? id : minId);
       });
-      if (state.lastId && minId && safeBig(minId) <= safeBig(state.lastId)) break;
+      if (state.lastId && minId && BigInt(minId) <= BigInt(state.lastId)) break;
     }
-    // 最後にもう一度
-    const last = collectNewVisible().filter(r => {
-      if (!state.lastId) return true;
-      const A = safeBig(r.messageId), B = safeBig(state.lastId);
-      return (A!==null && B!==null) ? A > B : true;
-    });
-    if (last.length) { await appendRowsByDay(last, baseUrl); remember(last); }
+    const last = collectVisible().filter(r => !state.lastId || BigInt(r.messageId) > BigInt(state.lastId));
+    if (last.length) { await appendRowsToDaily(last); remember(last); }
     setStatus(`回収完了。lastId: ${state.lastId||'-'}`);
   };
 
-  /* =============== GUI (draggable) =============== */
+  /* ================================ UI ================================= */
   const panel = document.createElement('div');
-  panel.style.cssText='position:fixed;left:20px;top:80px;z-index:999999;background:#0e1319;border:1px solid #263043;border-radius:10px;padding:10px;color:#e6edf3;font:12px/1.3 system-ui;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+  panel.style.cssText='position:fixed;right:12px;bottom:12px;z-index:999999;background:#0e1319;border:1px solid #263043;border-radius:10px;padding:10px;color:#e6edf3;font:12px/1.3 system-ui;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:grab';
   panel.innerHTML = `
-    <div style="display:flex;align-items:center;gap:8px;cursor:move" id="dl-drag">
-      <div style="font-weight:700">Discord Logger</div>
-      <div style="opacity:.7">(channel: ${TARGET_CHANNEL_ID})</div>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+    <div style="font-weight:700;margin-bottom:6px;user-select:none">Discord Logger</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
       <button id="dl-pick"  style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#111827;color:#e6edf3;cursor:pointer">フォルダ選択</button>
       <button id="dl-start" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#0b5;color:#fff;cursor:pointer">記録開始</button>
       <button id="dl-stop"  style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#555;color:#fff;cursor:pointer">停止</button>
     </div>
-    <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
       <button id="dl-backfill" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#1f2937;color:#e6edf3;cursor:pointer">取りこぼし回収</button>
-      <label style="display:flex;gap:6px;align-items:center;user-select:none">
-        <input type="checkbox" id="dl-autoscroll" checked>
-        <span>新着読み込みのため最下端へ軽スクロール</span>
-      </label>
+      <button id="dl-openfile" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#1f2937;color:#e6edf3;cursor:pointer">今日のファイル名</button>
     </div>
-    <div id="dl-status" style="opacity:.85;margin-top:6px">待機中… lastId: ${esc(storage.getItem(`${KEY_NS}:lastId`)||'-')}</div>`;
+    <div id="dl-ctx" style="opacity:.85;margin-bottom:4px"></div>
+    <div id="dl-status" style="opacity:.85">lastId: -</div>`;
   document.body.appendChild(panel);
-  const setStatus = m => panel.querySelector('#dl-status').textContent = m;
 
-  // Drag
+  // draggable
   (() => {
-    const header = panel.querySelector('#dl-drag');
-    let sx=0, sy=0, ox=0, oy=0, dragging=false;
-    const onDown = e => { dragging=true; sx=e.clientX; sy=e.clientY; const r=panel.getBoundingClientRect(); ox=r.left; oy=r.top; e.preventDefault(); };
-    const onMove = e => { if(!dragging) return; const nx=ox+(e.clientX-sx), ny=oy+(e.clientY-sy); panel.style.left=nx+'px'; panel.style.top=ny+'px'; };
-    const onUp = () => { dragging=false; };
-    header.addEventListener('mousedown', onDown);
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    let dx=0, dy=0, dragging=false;
+    panel.addEventListener('mousedown', (e)=>{ if (e.target.tagName==='BUTTON') return;
+      dragging=true; panel.style.cursor='grabbing'; dx=e.clientX - panel.offsetLeft; dy=e.clientY - panel.offsetTop; e.preventDefault();});
+    window.addEventListener('mousemove', (e)=>{ if(!dragging) return; panel.style.left=(e.clientX-dx)+'px'; panel.style.top=(e.clientY-dy)+'px'; panel.style.right=''; panel.style.bottom='';});
+    window.addEventListener('mouseup', ()=>{ dragging=false; panel.style.cursor='grab';});
   })();
 
-  // Buttons
-  panel.querySelector('#dl-autoscroll').onchange = e => { autoBottom = !!e.target.checked; };
-  panel.querySelector('#dl-pick').onclick = async () => {
-    try {
-      await ensureFS();
-      setStatus('保存フォルダ OK');
-    } catch (e) { alert(e.message || e); }
+  const ctxDiv = panel.querySelector('#dl-ctx');
+  const setCtxInfo = () => {
+    ctxDiv.textContent = `server: ${ctx.guildName||ctx.guildPart} / channel: ${ctx.channelName||ctx.channelId} → ${ctx.fileStem}-YYYYMMDD.html (JST)`;
   };
-  panel.querySelector('#dl-start').onclick = async () => {
-    try {
-      if (currentChannelId !== TARGET_CHANNEL_ID) {
-        alert(`このタブは channel ${currentChannelId} です。ターゲット(${TARGET_CHANNEL_ID})を開いてから実行してください。`);
-        return;
-      }
-      if (!dirHandle) await ensureFS();
-      // 初期一括
-      const initial = collectNewVisible();
-      if (initial.length) { await appendRowsByDay(initial, baseUrl); remember(initial); }
-      startLive();
-      setStatus(`記録中… lastId: ${state.lastId || '-'}`);
-    } catch (e) { alert(e.message || e); }
+  const setStatus = (m) => panel.querySelector('#dl-status').textContent = m;
+
+  panel.querySelector('#dl-pick').onclick = async ()=>{ try{ await pickDir(); setStatus('保存フォルダ OK'); }catch(e){ alert(e.message||e); } };
+  panel.querySelector('#dl-start').onclick = async ()=>{
+    try{
+      if(!dirHandle) await pickDir();
+      await sleep(200);
+      const initial = collectVisible(); if(initial.length){ await appendRowsToDaily(initial); remember(initial); }
+      startLive(); setStatus(`記録中… lastId: ${state.lastId||'-'}`);
+    }catch(e){ alert(e.message||e); }
   };
-  panel.querySelector('#dl-stop').onclick = () => { stopLive(); setStatus(`停止中。lastId: ${state.lastId||'-'}`); };
-  panel.querySelector('#dl-backfill').onclick = async () => {
-    try {
-      stopLive();
-      setStatus('回収中…');
-      await backfillSinceLast(600);
-      startLive();
-    } catch (e) { alert(e.message || e); }
+  panel.querySelector('#dl-stop').onclick = ()=>{ stopLive(); setStatus(`停止中。lastId: ${state.lastId||'-'}`); };
+  panel.querySelector('#dl-backfill').onclick = async ()=>{ try{ stopLive(); await backfillSinceLast(900); startLive(); }catch(e){ alert(e.message||e); } };
+  panel.querySelector('#dl-openfile').onclick = ()=>{
+    const name = dailyFileName(ymdJST());
+    alert(`今日のファイル名:\n${name}`);
   };
 
-  // FYI
-  console.log('✅ 準備完了: フォルダ選択 → 記録開始。JSTで日次ファイルに安全追記します。');
+  // Init status
+  setCtxInfo();
+  setStatus(`lastId: ${storage.getItem(`${CH_KEY()}:lastId`)||'-'}`);
+
+  // React to URL/channel changes → switch destination automatically
+  onUrlChange(() => {
+    const old = ctx;
+    ctx = getContext();
+    if (old.channelId === ctx.channelId && old.guildPart === ctx.guildPart) return;
+    stopLive();
+    clearStateForNewChannel();
+    setCtxInfo();
+    setStatus(`チャンネル切替: ${ctx.fileStem} / lastId: ${state.lastId||'-'}`);
+    // optional: auto resume
+    startLive();
+  });
+
+  console.log('✅ 準備完了: 「フォルダ選択」→「記録開始」でライブ追記。チャンネル切替で自動的に出力先も切り替わります（JST日次ファイル）。');
 })();
-
 ```
