@@ -357,6 +357,19 @@ It’s likely that the following instance types will also be sufficient for test
 
 <img width="544" height="524" alt="image" src="https://github.com/user-attachments/assets/91cbebd9-501d-4bb3-ba60-c8e09ef83bd9" />
 
+<img width="1131" height="544" alt="image" src="https://github.com/user-attachments/assets/13c2522a-ea0e-4030-aa70-aa9a69fdb5d1" />
+
+```
+admin@Soneians:~$ df -h
+Filesystem       Size  Used Avail Use% Mounted on
+udev             7.7G     0  7.7G   0% /dev
+tmpfs            1.6G  468K  1.6G   1% /run
+/dev/nvme0n1p1   1.3T  1.1G  1.2T   1% /
+tmpfs            7.7G     0  7.7G   0% /dev/shm
+tmpfs            5.0M     0  5.0M   0% /run/lock
+/dev/nvme0n1p15  124M   12M  113M  10% /boot/efi
+tmpfs            1.6G     0  1.6G   0% /run/user/1000
+```
 
 
 # References
