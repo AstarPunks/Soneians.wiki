@@ -324,18 +324,6 @@ Sync progress   : 23%
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
 
-# Cost Minimization Plan
-
-The current configuration of i3.2xlarge (8 vCPUs, 61GB RAM, with NVMe) + 1000GB disk size costs around $600 per month.
-However, this is most likely clearly over-spec, so if it is just a test environment, it should be possible to reduce costs.
-
-<img width="1125" height="535" alt="image" src="https://github.com/user-attachments/assets/9b8bee84-e23b-4fe1-9a6a-bff397e4f340" />
-
-It’s likely that the following instance types will also be sufficient for test purposes.
-
-<img width="1098" height="209" alt="image" src="https://github.com/user-attachments/assets/d6eb9a7e-d486-45c3-b1ac-74102f2838e3" />
-
-
 # References
 
  * https://docs.soneium.org/docs/builders/node
