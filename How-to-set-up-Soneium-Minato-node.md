@@ -313,36 +313,47 @@ echo
 
 ```
 admin@Soneians:~/soneium-minato-node$ bash minato-status.bash
-Soneium Minato status @ 2025-08-18T16:39:38Z
+Soneium Minato status @ 2025-08-19T06:55:02Z
 
 ========== Basic Info (ChainID / BlockNumber / PeerCount) ==========
 Chain ID        : 0x79a (dec 1946)
-Block Number    : 0x8fa7 (dec 36775)
-Peer Count(EL)  : 0x3 (dec 3)
+Block Number    : 0x3983e4 (dec 3769316)
+Peer Count(EL)  : 0x2 (dec 2)
 
 ========== Sync status (Execution Layer: eth_syncing) ==========
 {
   "startingBlock": "0x8e3d",
-  "currentBlock": "0x8fad",
-  "highestBlock": "0xf6bdb2",
-  "txIndexFinishedBlocks": "0x8f5f",
+  "currentBlock": "0x3983ea",
+  "highestBlock": "0xf6dd4b",
+  "txIndexFinishedBlocks": "0x39835f",
   "txIndexRemainingBlocks": "0x0"
 }
-start/current/highest (dec): 36413 / 36779 / 16170418
-Sync progress   : 0%
+start/current/highest (dec): 36413 / 3769320 / 16178507
+Sync progress   : 23%
 
 ========== Latest block summary (EL: eth_getBlockByNumber latest) ==========
 {
-  "number": "0x8fb5",
-  "hash": "0x9a1293f9f0a5fb476f912f2667e4bf411a2fb047a62143478b3300f33f6a3dae",
-  "timestamp": "0x66b6fb4a",
-  "gasUsed": "0xab66",
+  "number": "0x3983f1",
+  "hash": "0x463e58201b25b6ffaec2485093b96af66c99a5695aee7b6d896786cd232ffabb",
+  "timestamp": "0x6728e3c2",
+  "gasUsed": "0x1e8abf",
   "gasLimit": "0x1c9c380",
-  "baseFeePerGas": "0xfc"
+  "baseFeePerGas": "0x125"
 }
 
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
+
+# Cost Minimization Plan
+
+The current configuration of i3.2xlarge (8 vCPUs, 61GB RAM, with NVMe) + 1000GB disk size costs around $600 per month.
+However, this is most likely clearly over-spec, so if it is just a test environment, it should be possible to reduce costs.
+
+<img width="1125" height="535" alt="image" src="https://github.com/user-attachments/assets/9b8bee84-e23b-4fe1-9a6a-bff397e4f340" />
+
+
+
+
 
 # References
 
