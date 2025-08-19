@@ -327,6 +327,108 @@ Sync progress   : 23%
 | **7310/tcp**      | op-node (metrics)                    | op-node metrics endpoint                             | **Private monitoring only**                                                                               |
 
 
+# Relationship Between `op-node` and `op-geth`
+
+## Overview
+
+In the Optimism/Soneium architecture, the **Layer 2 node stack** is split into two major components:
+
+* **`op-node`** → The *rollup node* responsible for deriving the L2 chain from L1 and coordinating consensus.
+* **`op-geth`** → The *execution client* responsible for maintaining state, executing transactions, and exposing user-facing JSON-RPC.
+
+Together, they form the backbone of an Optimistic Rollup node.
+
+---
+
+## 1. `op-node` (Rollup Node / Consensus & Derivation Logic)
+
+* **Responsibilities**
+
+  * Connects to the **Layer 1 (Ethereum/Sepolia)** node via RPC.
+  * Reads calldata / rollup batches posted on L1.
+  * Derives the canonical **Layer 2 chain** from L1 data.
+  * Verifies Sequencer batches and manages fork choice (safe head, finalized head).
+  * Communicates with `op-geth` via the **Engine API** (JWT-authenticated).
+
+* **Exposed Ports**
+
+  * `9545` → JSON-RPC for rollup node status / control.
+  * `7310` → Prometheus metrics.
+  * `9222` → pprof/debug (Go profiler).
+
+---
+
+## 2. `op-geth` (Execution Client / EVM)
+
+* **Responsibilities**
+
+  * Provides the **EVM execution environment** for Layer 2.
+  * Maintains the L2 state and database (via `--datadir`).
+  * Executes transactions when instructed by `op-node`.
+  * Exposes **user-facing RPC endpoints** for wallets, dApps, and explorers.
+
+* **Exposed Ports**
+
+  * `8545` → HTTP JSON-RPC (e.g., `eth_call`, `eth_chainId`).
+  * `8546` → WebSocket JSON-RPC.
+  * `8551` → **Engine API (authrpc)** — used *only* by `op-node`. Should never be publicly exposed.
+  * `6060` → Prometheus metrics.
+  * `30303/tcp,udp` → P2P devp2p networking.
+
+---
+
+## 3. Communication Flow
+
+```mermaid
+flowchart LR
+    L1[Ethereum / Sepolia (L1)] -->|RPC| OPNode[op-node (Rollup Node)]
+    OPNode -->|Engine API (JWT over 8551)| OPGeth[op-geth (Execution Client)]
+    Users[Users / dApps / Wallets] -->|eth_* JSON-RPC (8545/8546)| OPGeth
+```
+
+* **op-node**
+
+  * Pulls data from L1.
+  * Determines what the L2 chain should look like.
+  * Pushes execution instructions to op-geth.
+
+* **op-geth**
+
+  * Executes transactions.
+  * Stores and serves chain state.
+  * Provides RPC interface for external clients.
+
+---
+
+## 4. Security & Best Practices
+
+* **Never expose port 8551 (Engine API)** — it is intended only for local op-node ↔ op-geth communication.
+* **Restrict 8545/8546 (JSON-RPC)** if exposed to the internet — use IP allowlists, reverse proxies, or rate limiting.
+* **Metrics (6060, 7310) and profiling (9222)** should remain internal only.
+* Monitor logs with:
+
+  ```bash
+  docker logs -f soneium-minato-node-op-node-minato-1
+  docker logs -f soneium-minato-node-op-geth-minato-1
+  ```
+
+---
+
+## 5. In Summary
+
+* **op-node** = the **brains** of the rollup → derives and validates the L2 chain from L1.
+* **op-geth** = the **execution engine** → applies transactions, maintains state, and serves RPC.
+
+They form a **two-layer architecture**:
+
+* **Consensus/Derivation** (op-node)
+* **Execution** (op-geth)
+
+---
+
+Do you want me to also add a **table comparison (op-node vs op-geth)** for quick reference?
+
+
 # CheatSheets
 
 ## Verify that the jwt.txt of the host, op-node, and geth-node match
