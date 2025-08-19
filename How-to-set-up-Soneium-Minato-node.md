@@ -443,4 +443,5 @@ sudo docker logs soneium-minato-node-op-node-minato-1 --tail 50
 
  * https://docs.soneium.org/docs/builders/node
  * https://docs.soneium.org/docs/builders/faq
+ * https://docs.optimism.io/operators/node-operators/tutorials/run-node-from-source#hardware-requirements
  * https://docs.optimism.io/
