@@ -385,12 +385,7 @@ flowchart LR
 * **Never expose port 8551 (Engine API)** — it is intended only for local op-node ↔ op-geth communication.
 * **Restrict 8545/8546 (JSON-RPC)** if exposed to the internet — use IP allowlists, reverse proxies, or rate limiting.
 * **Metrics (6060, 7310) and profiling (9222)** should remain internal only.
-* Monitor logs with:
 
-  ```bash
-  docker logs -f soneium-minato-node-op-node-minato-1
-  docker logs -f soneium-minato-node-op-geth-minato-1
-  ```
 
 ## 5. In Summary
 
@@ -430,15 +425,16 @@ sudo docker exec -it soneium-minato-node-op-node-minato-1 cat /etc/optimism/jwt.
 ## Check geth-node logs
 
 ```
+sudo ocker logs -f soneium-minato-node-op-geth-minato-1
 sudo docker logs soneium-minato-node-op-geth-minato-1 --tail 50
 ```
 
 ## Check op-node logs
 
 ```
+sudo docker logs -f soneium-minato-node-op-node-minato-1
 sudo docker logs soneium-minato-node-op-node-minato-1 --tail 50
 ```
-
 
 # References
 
