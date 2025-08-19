@@ -48,8 +48,10 @@
     // Try to read server name
     let guildName = '';
     try {
+      // Guild header tooltip/aria-label often contains server name; fallback to selected item
       const sel = document.querySelector('[class*="guilds"] [class*="selected"] [aria-label]');
       guildName = sel?.getAttribute('aria-label') || '';
+      // strip counts like "ServerName, 未読 ..."
       guildName = guildName.replace(/,.*$/, '');
     } catch {}
 
@@ -62,9 +64,11 @@
         const title = document.querySelector('[class*="titleText"], [class*="channelName"], [class*="container"] [class*="title"]');
         channelName = txt(title);
       }
+      // Cleanup leading symbols like "#" etc.
       channelName = channelName.replace(/^[#\s]+/,'');
     } catch {}
 
+    // If guildName empty and path is @me, mark DM
     if (!guildName) guildName = (guildPart === '@me') ? 'dm' : guildPart;
 
     const guildSlug = slug(guildName);
@@ -280,6 +284,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-s
 .emoji-fallback{font-size:20px;line-height:1;vertical-align:-4px}
 .sticker-img{max-width:256px;max-height:256px;border-radius:8px}
 .gif-video{max-width:460px;max-height:340px;display:block;background:#000}
+.gif-video{max-width:460px;max-height:340px;border-radius:6px;display:block;background:#000}
 a{color:#7aa2f7;text-decoration:none}
 `;
 
@@ -444,6 +449,31 @@ a{color:#7aa2f7;text-decoration:none}
   };
   const stopLive = () => { running=false; if (observer){observer.disconnect(); observer=null;} console.log('⏸️ Logger: stopped'); };
 
+  const scrollerEl = () => document.querySelector('[class*="scrollerBase"]') || document.querySelector('[data-list-id="chat-messages"]')?.parentElement;
+
+  const backfillSinceLast = async (maxSteps=800) => {
+    setStatus('回収中…');
+    let steps=0;
+    while (steps++ < maxSteps) {
+      const rows = collectVisible().filter(r => !state.lastId || BigInt(r.messageId) > BigInt(state.lastId));
+      if (rows.length) { await appendRowsToDaily(rows); remember(rows); }
+      const sc = scrollerEl(); if (!sc) break;
+      sc.scrollTo({ top: 0, behavior: 'auto' });
+      await sleep(900);
+
+      // stop if oldest visible <= lastId (we reached already saved range)
+      let minId=null;
+      document.querySelectorAll(qMsg).forEach(n=>{
+        const id = n.getAttribute('data-list-item-id')?.match(/-(\d+)$/)?.[1];
+        if (id) minId = !minId ? id : (BigInt(id) < BigInt(minId) ? id : minId);
+      });
+      if (state.lastId && minId && BigInt(minId) <= BigInt(state.lastId)) break;
+    }
+    const last = collectVisible().filter(r => !state.lastId || BigInt(r.messageId) > BigInt(state.lastId));
+    if (last.length) { await appendRowsToDaily(last); remember(last); }
+    setStatus(`回収完了。lastId: ${state.lastId||'-'}`);
+  };
+
   /* ================================ UI ================================= */
   const panel = document.createElement('div');
   panel.style.cssText='position:fixed;right:12px;bottom:12px;z-index:999999;background:#0e1319;border:1px solid #263043;border-radius:10px;padding:10px;color:#e6edf3;font:12px/1.3 system-ui;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:grab';
@@ -453,6 +483,10 @@ a{color:#7aa2f7;text-decoration:none}
       <button id="dl-pick"  style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#111827;color:#e6edf3;cursor:pointer">フォルダ選択</button>
       <button id="dl-start" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#0b5;color:#fff;cursor:pointer">記録開始</button>
       <button id="dl-stop"  style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#555;color:#fff;cursor:pointer">停止</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+      <button id="dl-backfill" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#1f2937;color:#e6edf3;cursor:pointer">取りこぼし回収</button>
+      <button id="dl-openfile" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#1f2937;color:#e6edf3;cursor:pointer">今日のファイル名</button>
     </div>
     <div id="dl-ctx" style="opacity:.85;margin-bottom:4px"></div>
     <div id="dl-status" style="opacity:.85">lastId: -</div>`;
@@ -483,6 +517,11 @@ a{color:#7aa2f7;text-decoration:none}
     }catch(e){ alert(e.message||e); }
   };
   panel.querySelector('#dl-stop').onclick = ()=>{ stopLive(); setStatus(`停止中。lastId: ${state.lastId||'-'}`); };
+  panel.querySelector('#dl-backfill').onclick = async ()=>{ try{ stopLive(); await backfillSinceLast(900); startLive(); }catch(e){ alert(e.message||e); } };
+  panel.querySelector('#dl-openfile').onclick = ()=>{
+    const name = dailyFileName(ymdJST());
+    alert(`今日のファイル名:\n${name}`);
+  };
 
   // Init status
   setCtxInfo();
