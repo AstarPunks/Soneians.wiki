@@ -36,7 +36,6 @@ individual files in /usr/share/doc/*/copyright.
 
 Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
 permitted by applicable law.
-Last login: Mon Aug 18 14:48:43 2025 from 210.143.72.53
 admin@ip-172-31-44-38:~$ 
 ```
 
