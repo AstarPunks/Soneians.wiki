@@ -352,6 +352,7 @@ However, this is most likely clearly over-spec, so if it is just a test environm
 <img width="1125" height="535" alt="image" src="https://github.com/user-attachments/assets/9b8bee84-e23b-4fe1-9a6a-bff397e4f340" />
 
 
+<img width="1098" height="209" alt="image" src="https://github.com/user-attachments/assets/d6eb9a7e-d486-45c3-b1ac-74102f2838e3" />
 
 
 
