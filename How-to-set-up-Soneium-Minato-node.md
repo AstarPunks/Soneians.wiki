@@ -152,19 +152,6 @@ CONTAINER ID   IMAGE                                                            
 aff7f23119ef   us-docker.pkg.dev/oplabs-tools-artifacts/images/op-geth:v1.101511.0   "geth --datadir=/dat…"   37 seconds ago   Up 37 seconds   0.0.0.0:6060->6060/tcp, [::]:6060->6060/tcp, 0.0.0.0:8545-8546->8545-8546/tcp, [::]:8545-8546->8545-8546/tcp, 0.0.0.0:8551->8551/tcp, [::]:8551->8551/tcp, 0.0.0.0:30303->30303/tcp, [::]:30303->30303/tcp, 30303/udp   soneium-minato-node-op-geth-minato-1
 ```
 
-# Soneium Minato Node – Ports Overview
-
-| Port              | Process / Service                    | Purpose                                              | Exposure Recommendation                                                                                   |
-| ----------------- | ------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **8545/tcp**      | op-geth (Execution Layer RPC / HTTP) | Ethereum JSON-RPC API (used by apps, dApps, clients) | **Keep private** (if shared, restrict via VPN/Auth)                                                       |
-| **8546/tcp**      | op-geth (Execution Layer WebSocket)  | WebSocket RPC API                                    | **Keep private** (disable if not needed)                                                                  |
-| **8551/tcp**      | op-geth (Engine API)                 | Execution ↔ Consensus (communication with op-node)   | **Local only** (no need to expose)                                                                        |
-| **30303/tcp,udp** | op-geth (P2P)                        | Ethereum P2P network (block & tx propagation)        | **Expose if contributing to network**. For dev-only use, can keep closed (sync may be slower/less stable) |
-| **9222/tcp**      | op-node                              | op-node management / healthz endpoint                | **Private only** (internal monitoring)                                                                    |
-| **9545/tcp**      | op-node (Rollup Node RPC)            | L2 RPC (e.g. rollup\_syncing, OP-stack APIs)         | **Keep private** (open only within VPN/Auth)                                                              |
-| **6060/tcp**      | op-geth (metrics)                    | op-geth metrics endpoint                             | **Private monitoring only**                                                                               |
-| **7310/tcp**      | op-node (metrics)                    | op-node metrics endpoint                             | **Private monitoring only**                                                                               |
-
 # Create a simple script to check the node synchronization status
 
 ## Check the status script
@@ -325,6 +312,20 @@ Sync progress   : 23%
 
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
+
+# Soneium Minato Node – Ports Overview
+
+| Port              | Process / Service                    | Purpose                                              | Exposure Recommendation                                                                                   |
+| ----------------- | ------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **8545/tcp**      | op-geth (Execution Layer RPC / HTTP) | Ethereum JSON-RPC API (used by apps, dApps, clients) | **Keep private** (if shared, restrict via VPN/Auth)                                                       |
+| **8546/tcp**      | op-geth (Execution Layer WebSocket)  | WebSocket RPC API                                    | **Keep private** (disable if not needed)                                                                  |
+| **8551/tcp**      | op-geth (Engine API)                 | Execution ↔ Consensus (communication with op-node)   | **Local only** (no need to expose)                                                                        |
+| **30303/tcp,udp** | op-geth (P2P)                        | Ethereum P2P network (block & tx propagation)        | **Expose if contributing to network**. For dev-only use, can keep closed (sync may be slower/less stable) |
+| **9222/tcp**      | op-node                              | op-node management / healthz endpoint                | **Private only** (internal monitoring)                                                                    |
+| **9545/tcp**      | op-node (Rollup Node RPC)            | L2 RPC (e.g. rollup\_syncing, OP-stack APIs)         | **Keep private** (open only within VPN/Auth)                                                              |
+| **6060/tcp**      | op-geth (metrics)                    | op-geth metrics endpoint                             | **Private monitoring only**                                                                               |
+| **7310/tcp**      | op-node (metrics)                    | op-node metrics endpoint                             | **Private monitoring only**                                                                               |
+
 
 # CheatSheets
 
