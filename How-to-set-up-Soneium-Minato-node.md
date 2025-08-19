@@ -326,6 +326,29 @@ Sync progress   : 23%
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
 
+# CheatSheets
+
+## Verify that the jwt.txt of the host, op-node, and geth-node match
+
+```
+sha256sum jwt.txt
+sudo docker exec -it soneium-minato-node-op-geth-minato-1 cat /etc/optimism/jwt.txt | sha256sum
+sudo docker exec -it soneium-minato-node-op-node-minato-1 cat /etc/optimism/jwt.txt | sha256sum
+```
+
+## Check geth-node logs
+
+```
+sudo docker logs soneium-minato-node-op-geth-minato-1 --tail 50
+```
+
+## Check op-node logs
+
+```
+sudo docker logs soneium-minato-node-op-node-minato-1 --tail 50
+```
+
+
 # References
 
  * https://docs.soneium.org/docs/builders/node
