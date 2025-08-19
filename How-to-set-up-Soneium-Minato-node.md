@@ -313,19 +313,6 @@ Sync progress   : 23%
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
 
-# Soneium Minato Node – Ports Overview
-
-| Port              | Process / Service                    | Purpose                                              | Exposure Recommendation                                                                                   |
-| ----------------- | ------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **8545/tcp**      | op-geth (Execution Layer RPC / HTTP) | Ethereum JSON-RPC API (used by apps, dApps, clients) | **Keep private** (if shared, restrict via VPN/Auth)                                                       |
-| **8546/tcp**      | op-geth (Execution Layer WebSocket)  | WebSocket RPC API                                    | **Keep private** (disable if not needed)                                                                  |
-| **8551/tcp**      | op-geth (Engine API)                 | Execution ↔ Consensus (communication with op-node)   | **Local only** (no need to expose)                                                                        |
-| **30303/tcp,udp** | op-geth (P2P)                        | Ethereum P2P network (block & tx propagation)        | **Expose if contributing to network**. For dev-only use, can keep closed (sync may be slower/less stable) |
-| **9222/tcp**      | op-node                              | op-node management / healthz endpoint                | **Private only** (internal monitoring)                                                                    |
-| **9545/tcp**      | op-node (Rollup Node RPC)            | L2 RPC (e.g. rollup\_syncing, OP-stack APIs)         | **Keep private** (open only within VPN/Auth)                                                              |
-| **6060/tcp**      | op-geth (metrics)                    | op-geth metrics endpoint                             | **Private monitoring only**                                                                               |
-| **7310/tcp**      | op-node (metrics)                    | op-node metrics endpoint                             | **Private monitoring only**                                                                               |
-
 
 # Relationship Between `op-node` and `op-geth`
 
@@ -337,8 +324,6 @@ In the Optimism/Soneium architecture, the **Layer 2 node stack** is split into t
 * **`op-geth`** → The *execution client* responsible for maintaining state, executing transactions, and exposing user-facing JSON-RPC.
 
 Together, they form the backbone of an Optimistic Rollup node.
-
----
 
 ## 1. `op-node` (Rollup Node / Consensus & Derivation Logic)
 
@@ -356,8 +341,6 @@ Together, they form the backbone of an Optimistic Rollup node.
   * `7310` → Prometheus metrics.
   * `9222` → pprof/debug (Go profiler).
 
----
-
 ## 2. `op-geth` (Execution Client / EVM)
 
 * **Responsibilities**
@@ -374,8 +357,6 @@ Together, they form the backbone of an Optimistic Rollup node.
   * `8551` → **Engine API (authrpc)** — used *only* by `op-node`. Should never be publicly exposed.
   * `6060` → Prometheus metrics.
   * `30303/tcp,udp` → P2P devp2p networking.
-
----
 
 ## 3. Communication Flow
 
@@ -399,8 +380,6 @@ flowchart LR
   * Stores and serves chain state.
   * Provides RPC interface for external clients.
 
----
-
 ## 4. Security & Best Practices
 
 * **Never expose port 8551 (Engine API)** — it is intended only for local op-node ↔ op-geth communication.
@@ -413,8 +392,6 @@ flowchart LR
   docker logs -f soneium-minato-node-op-geth-minato-1
   ```
 
----
-
 ## 5. In Summary
 
 * **op-node** = the **brains** of the rollup → derives and validates the L2 chain from L1.
@@ -425,9 +402,19 @@ They form a **two-layer architecture**:
 * **Consensus/Derivation** (op-node)
 * **Execution** (op-geth)
 
----
+# Soneium Minato Node – Ports Overview
 
-Do you want me to also add a **table comparison (op-node vs op-geth)** for quick reference?
+| Port              | Process / Service                    | Purpose                                              | Exposure Recommendation                                                                                   |
+| ----------------- | ------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **8545/tcp**      | op-geth (Execution Layer RPC / HTTP) | Ethereum JSON-RPC API (used by apps, dApps, clients) | **Keep private** (if shared, restrict via VPN/Auth)                                                       |
+| **8546/tcp**      | op-geth (Execution Layer WebSocket)  | WebSocket RPC API                                    | **Keep private** (disable if not needed)                                                                  |
+| **8551/tcp**      | op-geth (Engine API)                 | Execution ↔ Consensus (communication with op-node)   | **Local only** (no need to expose)                                                                        |
+| **30303/tcp,udp** | op-geth (P2P)                        | Ethereum P2P network (block & tx propagation)        | **Expose if contributing to network**. For dev-only use, can keep closed (sync may be slower/less stable) |
+| **9222/tcp**      | op-node                              | op-node management / healthz endpoint                | **Private only** (internal monitoring)                                                                    |
+| **9545/tcp**      | op-node (Rollup Node RPC)            | L2 RPC (e.g. rollup\_syncing, OP-stack APIs)         | **Keep private** (open only within VPN/Auth)                                                              |
+| **6060/tcp**      | op-geth (metrics)                    | op-geth metrics endpoint                             | **Private monitoring only**                                                                               |
+| **7310/tcp**      | op-node (metrics)                    | op-node metrics endpoint                             | **Private monitoring only**                                                                               |
+
 
 
 # CheatSheets
