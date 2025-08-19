@@ -381,9 +381,10 @@ Together, they form the backbone of an Optimistic Rollup node.
 
 ```mermaid
 flowchart LR
-    L1[Ethereum / Sepolia (L1)] -->|RPC| OPNode[op-node (Rollup Node)]
-    OPNode -->|Engine API (JWT over 8551)| OPGeth[op-geth (Execution Client)]
-    Users[Users / dApps / Wallets] -->|eth_* JSON-RPC (8545/8546)| OPGeth
+    L1["Ethereum / Sepolia (L1)"] --> OPNode["op-node (Rollup Node)"]
+    OPNode -->|"Engine API (JWT over 8551)"| OPGeth["op-geth (Execution Client)"]
+    Users["Users / dApps / Wallets"] -->|"eth_* JSON-RPC (8545/8546)"| OPGeth
+
 ```
 
 * **op-node**
