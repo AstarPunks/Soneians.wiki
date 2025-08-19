@@ -282,37 +282,40 @@ echo
 
 ```
 admin@Soneians:~/soneium-minato-node$ bash minato-status.bash
-Soneium Minato status @ 2025-08-19T06:55:02Z
+Soneium Minato status @ 2025-08-19T13:13:03Z
 
 ========== Basic Info (ChainID / BlockNumber / PeerCount) ==========
 Chain ID        : 0x79a (dec 1946)
-Block Number    : 0x3983e4 (dec 3769316)
-Peer Count(EL)  : 0x2 (dec 2)
+Block Number    : 0x1f7e4e (dec 2063950)
+Peer Count(EL)  : 0x3 (dec 3)
 
 ========== Sync status (Execution Layer: eth_syncing) ==========
 {
-  "startingBlock": "0x8e3d",
-  "currentBlock": "0x3983ea",
-  "highestBlock": "0xf6dd4b",
-  "txIndexFinishedBlocks": "0x39835f",
+  "startingBlock": "0x0",
+  "currentBlock": "0x1f7e59",
+  "highestBlock": "0xf72e17",
+  "txIndexFinishedBlocks": "0x1f79ad",
   "txIndexRemainingBlocks": "0x0"
 }
-start/current/highest (dec): 36413 / 3769320 / 16178507
-Sync progress   : 23%
+start/current/highest (dec): 0 / 2063957 / 16199191
+Sync progress   : 12%
 
 ========== Latest block summary (EL: eth_getBlockByNumber latest) ==========
 {
-  "number": "0x3983f1",
-  "hash": "0x463e58201b25b6ffaec2485093b96af66c99a5695aee7b6d896786cd232ffabb",
-  "timestamp": "0x6728e3c2",
-  "gasUsed": "0x1e8abf",
+  "number": "0x1f7e68",
+  "hash": "0xe920bf85e2aa026c0c3f0ba8e56ec1de54870b0ea29c2b944512763d7067d061",
+  "timestamp": "0x66f4d8b0",
+  "gasUsed": "0x298c3",
   "gasLimit": "0x1c9c380",
-  "baseFeePerGas": "0x125"
+  "baseFeePerGas": "0xfc"
 }
 
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
 
+# Measuring performance while the node is running
+
+<img width="1121" height="712" alt="image" src="https://github.com/user-attachments/assets/6556c02d-f39c-443e-ba7c-3ab891fd6e90" />
 
 # Relationship Between `op-node` and `op-geth`
 
