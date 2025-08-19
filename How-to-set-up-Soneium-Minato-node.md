@@ -16,9 +16,9 @@
 
 <img width="1095" height="828" alt="image" src="https://github.com/user-attachments/assets/6c75f8ec-5e2f-4da1-a114-443216e8ed77" />
 
- * I will prepare a 1000GB disk size this time.
+ * I will prepare a 1300GB disk size this time.
 
-<img width="1090" height="475" alt="image" src="https://github.com/user-attachments/assets/94e35619-72f4-48bb-9421-831c66fad118" />
+<img width="1089" height="467" alt="image" src="https://github.com/user-attachments/assets/4ffff1b3-5230-4b44-8eb2-72b1ced7dd2b" />
 
  * Let’s check the information of the EC2 instance that was finally created.
 
@@ -354,7 +354,6 @@ However, this is most likely clearly over-spec, so if it is just a test environm
 It’s likely that the following instance types will also be sufficient for test purposes.
 
 <img width="1098" height="209" alt="image" src="https://github.com/user-attachments/assets/d6eb9a7e-d486-45c3-b1ac-74102f2838e3" />
-
 
 
 # References
