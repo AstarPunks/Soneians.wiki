@@ -1,3 +1,5 @@
+# 完成版
+
 ```
 (() => {
   /******************************************************************
@@ -497,5 +499,255 @@ a{color:#7aa2f7;text-decoration:none}
   };
 
   console.log('✅ 準備完了: 「フォルダ選択」→「記録開始」でライブ追記。日付が変わると自動で新ファイルへ切替。');
+})();
+```
+
+# baee
+
+```
+(() => {
+  const parts = location.pathname.split('/').filter(Boolean);
+  const guildPart = parts[1] || '@me';
+  const channelId = parts[2] || '';
+  const baseUrl = `${location.origin}/channels/${guildPart}/${channelId}`;
+
+  const nodes = document.querySelectorAll(
+    'div[role="article"][class*="message_"], div[role="article"].message__5126c'
+  );
+  if (!nodes.length) {
+    console.warn('メッセージが見つかりません。十分にスクロールしてから再実行してください。');
+    return;
+  }
+
+  const esc = s => (s||'').replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+  const txt = el => (el ? (el.innerText || el.textContent || '').trim() : '');
+  const toAbs = src => {
+    try { return new URL(src, location.origin).href; } catch { return src; }
+  };
+
+  // --- 画像/動画（絵文字フォールバック + 相対→絶対） ---
+  const renderMediaTag = (el) => {
+    if (el.closest('[class*="reactions"]')) return ''; // リアクション除外
+    const tag = el.tagName.toLowerCase();
+
+    if (tag === 'video') {
+      const src = el.getAttribute('src') || el.querySelector('source')?.getAttribute('src') || '';
+      if (!src) return '';
+      const abs = /^https?:|^data:/.test(src) ? src : toAbs(src);
+      return `<div class="media-wrap">
+        <video class="gif-video" src="${abs}" loop autoplay muted playsinline controls></video>
+      </div>`;
+    }
+
+    if (tag === 'img') {
+      const cls = (el.getAttribute('class') || '').toLowerCase();
+      const isEmoji   = cls.includes('emoji');
+      const isSticker = !!el.closest('[class*="sticker"], [class*="Sticker"]');
+
+      let src = el.getAttribute('src') || el.src || '';
+      const isRelative = !!src && !/^https?:|^data:|^\/\//.test(src);
+
+      // ★ 絵文字フォールバック：src空 or /assets/... のアプリ内相対パスはテキストに置換
+      if (isEmoji && (!src || src.startsWith('/assets/'))) {
+        const ch = el.getAttribute('alt') || el.getAttribute('aria-label') || '';
+        return ch ? `<span class="emoji-fallback">${esc(ch)}</span>` : '';
+      }
+
+      if (!src) return '';
+      if (isRelative) src = toAbs(src);
+
+      const isGifLike = /\.gif($|\?)/i.test(src) || /format=gif/i.test(src);
+      const useClass = isSticker ? 'sticker-img' : (isEmoji ? 'emoji-img' : (isGifLike ? 'gif-img' : 'msg-img'));
+      const alt = esc(el.getAttribute('alt') || '');
+
+      return `<a href="${src}" target="_blank" rel="noopener" class="media-wrap">
+        <img src="${src}" alt="${alt}" class="${useClass}">
+      </a>`;
+    }
+    return '';
+  };
+
+  // --- 本文レンダラ ---
+  const renderNode = (node) => {
+    if (!node) return '';
+    if (node.nodeType === Node.TEXT_NODE) return esc(node.textContent || '');
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+    const tag = node.tagName.toLowerCase();
+
+    if (tag === 'pre') {
+      const code = node.querySelector('code');
+      const body = code ? code.innerText : node.innerText;
+      return `<pre class="code-block"><code>${esc(body)}</code></pre>`;
+    }
+    if (tag === 'code' && node.parentElement?.tagName.toLowerCase() !== 'pre') {
+      return `<code class="inline-code">${esc(node.innerText)}</code>`;
+    }
+    if (tag === 'blockquote') {
+      const inner = Array.from(node.childNodes).map(renderNode).join('');
+      return `<blockquote>${inner}</blockquote>`;
+    }
+    if (tag === 'a') {
+      const href = node.getAttribute('href') || '#';
+      const label = node.innerText?.trim() || href;
+      return `<a href="${href}" target="_blank" rel="noopener">${esc(label)}</a>`;
+    }
+    if (tag === 'br') return '<br>';
+    if (tag === 'img' || tag === 'video') {
+      return renderMediaTag(node);
+    }
+    const blockTags = new Set(['p','div','ul','ol','li']);
+    const rendered = Array.from(node.childNodes).map(renderNode).join('');
+    return blockTags.has(tag) ? `<div>${rendered}</div>` : rendered;
+  };
+
+  const rows = [];
+  nodes.forEach(node => {
+    // messageId
+    let messageId = '';
+    const raw = node.getAttribute('data-list-item-id') || '';
+    const m = raw.match(/-(\d+)$/);
+    if (m) messageId = m[1];
+    if (!messageId) {
+      const idCand =
+        node.querySelector('[id^="message-content-"]') ||
+        node.querySelector('[id*="message-timestamp-"]') ||
+        node.querySelector('[id*="message-username"]');
+      messageId = idCand?.id?.match(/(\d{16,})$/)?.[1] || '';
+    }
+    const messageUrl = messageId ? `${baseUrl}/${messageId}` : '';
+
+    // author
+    const h3 = node.querySelector('h3');
+    const author =
+      h3?.querySelector('[class*="username_"]')?.innerText ||
+      h3?.querySelector('.username_c19a55')?.innerText || '';
+
+    // time → JST
+    const t = node.querySelector('time');
+    let timeJST = '';
+    if (t) {
+      const iso = t.getAttribute('datetime');
+      timeJST = iso
+        ? new Date(iso).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })
+        : (t.innerText || '');
+    }
+
+    // avatar
+    let avatar = '';
+    const avImg = node.querySelector('img[class*="avatar_"], img.avatar_c19a55');
+    if (avImg?.src) avatar = avImg.src;
+
+    // reply preview
+    const replyWrap = node.querySelector('[class*="repliedMessage"], .repliedMessage_c19a55');
+    let replyAuthor = '', replyPreview = '';
+    if (replyWrap) {
+      replyAuthor =
+        replyWrap.querySelector('[class*="username_"]')?.innerText ||
+        replyWrap.querySelector('.username_c19a55')?.innerText ||
+        replyWrap.querySelector('[data-text]')?.getAttribute('data-text') || '';
+      const replyContentEl = replyWrap.querySelector('[class*="repliedTextContent"], .repliedTextContent_c19a55');
+      replyPreview = txt(replyContentEl);
+      if (replyAuthor && !/^@/.test(replyAuthor)) replyAuthor = '@' + replyAuthor;
+    }
+
+    // main content
+    let contentEl = node.querySelector('[id^="message-content-"]:not([class*="repliedTextContent"])')
+                   || node.querySelector('[class*="messageContent"]:not([class*="repliedTextContent"])');
+    if (replyWrap && contentEl && replyWrap.contains(contentEl)) contentEl = null;
+
+    let contentHTML = contentEl ? Array.from(contentEl.childNodes).map(renderNode).join('') : esc(txt(node));
+
+    // 添付メディア（本文外）
+    const accessories =
+      node.querySelector('[id^="message-accessories-"]') ||
+      node.querySelector('[class*="container_"][class*="accessor"], [class*="attachment"]');
+
+    let mediaHTML = '';
+    const mediaCandidates = [
+      ...node.querySelectorAll('video'),
+      ...node.querySelectorAll('img')
+    ].filter(el => {
+      const cls = (el.getAttribute('class') || '') + '';
+      if (/avatar_|roleIcon|emojiSprite/.test(cls)) return false;
+      if (el.closest('[class*="reactions"]')) return false;
+      if (replyWrap && replyWrap.contains(el)) return false;
+      if (contentEl && contentEl.contains(el)) return false;
+      return accessories ? accessories.contains(el) : true;
+    });
+    mediaCandidates.forEach(el => { mediaHTML += renderMediaTag(el); });
+
+    // 重複除去
+    if (replyPreview) {
+      const plain = (contentEl ? contentEl.innerText : '') || '';
+      if (plain.trim().startsWith(replyPreview.trim())) {
+        const rest = plain.replace(replyPreview, '').trim();
+        contentHTML = `<div>${esc(rest)}</div>`;
+      }
+    }
+
+    if (author || contentHTML || replyPreview || mediaHTML) {
+      rows.push({ author, timeJST, contentHTML, mediaHTML, replyAuthor, replyPreview, avatar, messageUrl });
+    }
+  });
+
+  const CSS = `
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;background:#0b0f14;color:#e6edf3;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding:24px}
+.hdr{margin-bottom:16px;border-bottom:1px solid #1f242b;padding-bottom:8px}
+.msg{padding:12px;border-bottom:1px solid #1f242b;display:flex;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:#111}
+.meta{font-size:12px;color:#9aa7b2;margin-bottom:6px}
+.author{font-weight:600}
+.time a{color:#9aa7b2;text-decoration:none}
+.time a:hover{text-decoration:underline}
+.reply{font-size:12px;color:#9aa7b2;background:#0e1319;border-left:3px solid #334155;padding:6px 8px;margin:6px 0}
+.content{line-height:1.5}
+.content blockquote{margin:6px 0;padding-left:10px;border-left:3px solid #334155;color:#9aa7b2}
+.code-block{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0e1116;border:1px solid #30363d;border-radius:8px;padding:10px;overflow:auto}
+.inline-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0e1116;border:1px solid #30363d;border-radius:4px;padding:0 .3em}
+.media-wrap{margin-top:6px;display:block}
+.msg-img,.gif-img{max-width:460px;max-height:340px;border-radius:6px;display:block}
+.emoji-img{height:22px;vertical-align:-4px}
+.emoji-fallback{font-size:20px;line-height:1;vertical-align:-4px}
+.sticker-img{max-width:256px;max-height:256px;border-radius:8px}
+.gif-video{max-width:460px;max-height:340px;border-radius:6px;display:block;background:#000}
+a{color:#7aa2f7;text-decoration:none}
+`;
+
+  const html = `<!doctype html><meta charset="utf-8">
+<title>Discord Channel Snapshot (JST, Code+Media)</title>
+<style>${CSS}</style>
+<div class="wrap">
+  <div class="hdr">
+    <h2>Discord Channel Snapshot (JST, with Message Links / Code / Media)</h2>
+    <div>Total messages: ${rows.length}</div>
+    <div style="font-size:12px;color:#9aa7b2">channel: ${esc(baseUrl)}</div>
+  </div>
+  ${rows.map(r => `
+    <div class="msg">
+      ${r.avatar ? `<img class="avatar" src="${r.avatar}" alt="">` : `<div class="avatar"></div>`}
+      <div style="flex:1">
+        <div class="meta">
+          <span class="author">${esc(r.author || '')}</span>
+          ${r.timeJST ? ` · <span class="time">${r.messageUrl ? `<a href="${r.messageUrl}" target="_blank" rel="noopener">${esc(r.timeJST)}</a>` : esc(r.timeJST)}</span>` : ``}
+        </div>
+        ${r.replyPreview ? `<div class="reply">↩︎ <strong>${esc(r.replyAuthor||'@unknown')}</strong>: ${esc(r.replyPreview)}</div>` : ``}
+        <div class="content">
+          ${r.contentHTML || ''}
+          ${r.mediaHTML || ''}
+        </div>
+      </div>
+    </div>
+  `).join('\n')}
+</div>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'discord_channel_snapshot.html';
+  a.click();
+
+  console.log('✅ Exported messages (emoji relative /assets handled):', rows.length);
 })();
 ```
