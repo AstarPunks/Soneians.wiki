@@ -20,10 +20,6 @@
 
 <img width="1089" height="467" alt="image" src="https://github.com/user-attachments/assets/4ffff1b3-5230-4b44-8eb2-72b1ced7dd2b" />
 
- * Let’s check the information of the EC2 instance that was finally created.
-
-<img width="1404" height="587" alt="image" src="https://github.com/user-attachments/assets/9479de51-b402-440c-8922-fc88157be234" />
-
  * If you can connect to the instance you built via SSH, the EC2 instance setup is complete!
 
 ```
