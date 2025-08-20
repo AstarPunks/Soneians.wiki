@@ -1,7 +1,17 @@
 # Faucetsを利用してSoneium minato上にテスト用のEthを取得する
 
+## MetaMaskをSEPOLIAネットワークに接続する
+
+ * https://portfolio.metamask.io/networks/0x2105/tokens/0x1754126b5a0080dacea22add78d393a81e814aa7
+
+<img width="1136" height="151" alt="image" src="https://github.com/user-attachments/assets/9bdda644-32b2-4ad5-943a-42d65582d647" />
+
+<img width="389" height="578" alt="image" src="https://github.com/user-attachments/assets/dfa25ed0-3d41-4b98-be98-bb4c665f2ca4" />
+
+
+
 # 参考文献
 
  * https://docs.soneium.org/docs/builders/tools/faucets#public-faucets-for-sepolia-eth-on-minato-testnet
+ * https://docs.soneium.org/docs/users/bridging
 
- 
