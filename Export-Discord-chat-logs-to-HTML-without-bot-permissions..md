@@ -1,12 +1,11 @@
 ```
 (() => {
 /*************************************************************************
- * Discord Daily Logger (JST, per-day append, resume, safe)
+ * Discord Daily Logger (JST, near-realtime append, resume, safe)
  * - Web Discord + File System Access API
- * - GUI付き（ドラッグ可）
- * - ファイルは  <server>-<channel>-YYYYMMDD.html（例: soneians-general-20250818.html）
- * - 既存本文取得失敗時も安全に合成。検証NGならロールバック。
- * - 「取りこぼし回収」でも既存ログ縮小を防止
+ * - GUI（ドラッグ可）
+ * - ファイル名: <server>-<channel>-YYYYMMDD.html（例: soneians-general-20250818.html）
+ * - 高頻度フラッシュ：最短 ~250ms バッチで安全追記
  *************************************************************************/
 
   /* ====================== Safe storage (fallbacks) ====================== */
@@ -140,10 +139,11 @@
   };
 
   const nodeToRow = (node, ctx) => {
-    // そのチャンネルの message だけ通す
+    // 現在チャンネルの message のみ
     const rawId = node.getAttribute('data-list-item-id') || '';
     if (!rawId.includes(`chat-messages-${ctx.channelId}-`)) return null;
 
+    // messageId
     let messageId = rawId.match(/-(\d+)$/)?.[1] || '';
     if (!messageId) {
       const idCand =
@@ -156,11 +156,13 @@
 
     const messageUrl = `${ctx.baseUrl}/${messageId}`;
 
+    // author
     const h3 = node.querySelector('h3');
     const author =
       h3?.querySelector('[class*="username_"]')?.innerText ||
       h3?.querySelector('.username_c19a55')?.innerText || '';
 
+    // time JST + ISO
     const t = node.querySelector('time');
     let timeJST = '', dateIso = '';
     if (t) {
@@ -169,8 +171,10 @@
       timeJST = iso ? new Date(iso).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}) : (t.innerText || '');
     }
 
+    // avatar
     const avatar = node.querySelector('img[class*="avatar_"], img.avatar_c19a55')?.src || '';
 
+    // reply preview
     const replyWrap = node.querySelector('[class*="repliedMessage"], .repliedMessage_c19a55');
     let replyAuthor = '', replyPreview = '';
     if (replyWrap) {
@@ -183,16 +187,17 @@
       if (replyAuthor && !/^@/.test(replyAuthor)) replyAuthor = '@' + replyAuthor;
     }
 
+    // main content
     let contentEl = node.querySelector('[id^="message-content-"]:not([class*="repliedTextContent"])')
                     || node.querySelector('[class*="messageContent"]:not([class*="repliedTextContent"])');
     if (replyWrap && contentEl && replyWrap.contains(contentEl)) contentEl = null;
 
     let contentHTML = contentEl ? Array.from(contentEl.childNodes).map(renderNode).join('') : esc(txt(node));
 
+    // attachments
     const accessories =
       node.querySelector('[id^="message-accessories-"]') ||
       node.querySelector('[class*="container_"][class*="accessor"], [class*="attachment"]');
-
     let mediaHTML = '';
     const mediaCandidates = [
       ...node.querySelectorAll('video'),
@@ -207,6 +212,7 @@
     });
     mediaCandidates.forEach(el => { mediaHTML += renderMediaTag(el); });
 
+    // de-dup reply preview
     if (replyPreview) {
       const plain = (contentEl ? contentEl.innerText : '') || '';
       if (plain.trim().startsWith(replyPreview.trim())) {
@@ -254,7 +260,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-s
 .emoji-img{height:22px;vertical-align:-4px}
 .emoji-fallback{font-size:20px;line-height:1;vertical-align:-4px}
 .sticker-img{max-width:256px;max-height:256px;border-radius:8px}
-.gif-video{max-width:460px;max-height:340px;border-radius:6px;display:block;background:#000;border-radius:6px}
+.gif-video{max-width:460px;max-height:340px;display:block;background:#000;border-radius:6px}
 a{color:#7aa2f7;text-decoration:none}
 `;
   const skeleton = (title, channelUrl) => `<!doctype html><meta charset="utf-8">
@@ -300,7 +306,6 @@ a{color:#7aa2f7;text-decoration:none}
     const job = prev.then(async () => {
       const fh = await getHandle(fileName);
 
-      // backup（空でも ''）
       let backup = '';
       try { const f = await fh.getFile(); backup = await f.text(); } catch {}
 
@@ -343,7 +348,7 @@ a{color:#7aa2f7;text-decoration:none}
   const dailyFileName = (ymd) => `${ctx.fileStem}-${ymd}.html`; // e.g., soneians-general-20250818.html (JST)
   let CH_KEY = () => `discLogger:${ctx.guildPart}:${ctx.channelId}`;
 
-  // appendRowsToDaily（安全合成）
+  // 既存本文へ安全追記
   const appendRowsToDaily = async (rows) => {
     if (!rows.length) return;
     await ensureDir();
@@ -360,21 +365,16 @@ a{color:#7aa2f7;text-decoration:none}
       const name = dailyFileName(ymd);
       const fh = await getHandle(name);
 
-      // 現状テキスト（null=読めず）
       let cur = await readText(fh);
-
-      // もう一度物理からバックアップ（念押し）
       if (cur === null) {
         try { const f2 = await fh.getFile(); cur = await f2.text(); } catch { cur = ''; }
       }
-
-      // 新規ならスケルトン
       if (!cur) {
         const title = `${ctx.guildName || ctx.guildPart} / ${ctx.channelName || ctx.channelId} ${ymd} (JST)`;
         cur = skeleton(title, ctx.baseUrl);
       }
 
-      // 既存の data-id で重複除去
+      // 重複除去（data-id）
       const existingIds = new Set((cur.match(/data-id="(\d+)"/g) || []).map(s => s.match(/"(\d+)"/)[1]));
       const toAdd = list.filter(html => {
         const m = html.match(/data-id="(\d+)"/);
@@ -390,6 +390,69 @@ a{color:#7aa2f7;text-decoration:none}
     }
   };
 
+  /* ====================== Near-Realtime Flush Queue ===================== */
+  const FLUSH_MIN_INTERVAL = 250;   // 最短フラッシュ間隔（ms）
+  const FLUSH_MAX_LATENCY  = 1000;  // 最大遅延（ms）
+
+  let pendingRows = new Map();      // messageId -> row
+  let lastFlushAt = 0;
+  let flushTimer = null, hardDeadlineTimer = null;
+  let flushing = false;
+
+  const scheduleFlush = () => {
+    const now = performance.now();
+    const since = now - lastFlushAt;
+    if (flushTimer) clearTimeout(flushTimer);
+    if (!hardDeadlineTimer) {
+      hardDeadlineTimer = setTimeout(() => { hardDeadlineTimer = null; flushNow(); }, FLUSH_MAX_LATENCY);
+    }
+    if (since >= FLUSH_MIN_INTERVAL) {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(() => flushNow(), { timeout: FLUSH_MIN_INTERVAL });
+      } else {
+        Promise.resolve().then(() => flushNow());
+      }
+    } else {
+      flushTimer = setTimeout(() => { flushTimer = null; flushNow(); }, FLUSH_MIN_INTERVAL - since);
+    }
+  };
+
+  const flushNow = async () => {
+    if (flushing) return;
+    const rows = Array.from(pendingRows.values());
+    if (!rows.length) { if (hardDeadlineTimer){clearTimeout(hardDeadlineTimer); hardDeadlineTimer=null;} return; }
+    flushing = true;
+    try {
+      // ★ BigInt 比較は数値(-1/0/1)を返す
+      rows.sort((a,b)=> {
+        try {
+          const A = BigInt(a.messageId), B = BigInt(b.messageId);
+          return A < B ? -1 : A > B ? 1 : 0;
+        } catch { return 0; }
+      });
+      await appendRowsToDaily(rows);
+      remember(rows);
+      setStatus(`記録中… lastId: ${state.lastId}`);
+    } catch (e) {
+      console.warn('[Logger] flush error', e);
+    } finally {
+      pendingRows.clear();
+      lastFlushAt = performance.now();
+      flushing = false;
+      if (hardDeadlineTimer){clearTimeout(hardDeadlineTimer); hardDeadlineTimer=null;}
+    }
+  };
+
+  const enqueueRows = (rows) => {
+    if (!rows || !rows.length) return;
+    for (const r of rows) {
+      if (!r.messageId) continue;
+      if (state.seen.has(r.messageId)) continue;
+      pendingRows.set(r.messageId, r);
+    }
+    if (pendingRows.size) scheduleFlush();
+  };
+
   /* ============================ State / dedup =========================== */
   const state = {
     lastId: storage.getItem(`${CH_KEY()}:lastId`) || '',
@@ -400,7 +463,9 @@ a{color:#7aa2f7;text-decoration:none}
     for (const r of rows) {
       if (!r.messageId) continue;
       state.seen.add(r.messageId);
-      if (!maxId || BigInt(r.messageId) > BigInt(maxId)) maxId = r.messageId;
+      try {
+        if (!maxId || BigInt(r.messageId) > BigInt(maxId)) maxId = r.messageId;
+      } catch {}
     }
     if (state.seen.size > 30000) state.seen = new Set(Array.from(state.seen).slice(-20000));
     storage.setItem(`${CH_KEY()}:lastId`, maxId || '');
@@ -411,6 +476,7 @@ a{color:#7aa2f7;text-decoration:none}
     state.lastId = storage.getItem(`${CH_KEY()}:lastId`) || '';
     try { state.seen = new Set(JSON.parse(storage.getItem(`${CH_KEY()}:seen`)||'[]')); }
     catch { state.seen = new Set(); }
+    pendingRows.clear();
   };
 
   /* =========================== Collect/Observe ========================== */
@@ -426,50 +492,57 @@ a{color:#7aa2f7;text-decoration:none}
       out.push(row);
     });
     out.sort((a,b) => {
-      const A = BigInt(a.messageId), B = BigInt(b.messageId);
-      return A < B ? -1 : A > B ? 1 : 0;
+      try {
+        const A = BigInt(a.messageId), B = BigInt(b.messageId);
+        return A < B ? -1 : A > B ? 1 : 0;
+      } catch { return 0; }
     });
     return out;
   };
 
+  // 監視対象をチャットリストに限定して高速化
+  const chatListContainer = () =>
+    document.querySelector('[data-list-id="chat-messages"]')?.parentElement ||
+    document.querySelector('[class*="scrollerBase"]') || document.body;
+
   let observer = null, running = false;
+
   const startLive = () => {
     if (running) return;
     running = true;
-    observer = new MutationObserver(async () => {
-      const rows = collectVisible();
-      if (!rows.length) return;
-      try { await appendRowsToDaily(rows); remember(rows); setStatus(`記録中… lastId: ${state.lastId}`); }
-      catch(e){ console.warn('[Logger]', e); }
+
+    // 初期表示の拾い上げ
+    const initial = collectVisible();
+    enqueueRows(initial);
+
+    // 高頻度監視
+    const target = chatListContainer();
+    observer = new MutationObserver(() => {
+      const nodes = document.querySelectorAll(qMsg);
+      const inc = [];
+      nodes.forEach(n => {
+        const row = nodeToRow(n, ctx);
+        if (!row) return;
+        if (state.seen.has(row.messageId)) return;
+        inc.push(row);
+      });
+      enqueueRows(inc);
     });
-    observer.observe(document.body, { childList:true, subtree:true });
+    observer.observe(target, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true
+    });
+
+    // タブ復帰/ページ復帰/終了前は強制フラッシュ
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible') scheduleFlush(); else flushNow(); });
+    window.addEventListener('pageshow', () => scheduleFlush());
+    window.addEventListener('beforeunload', (e) => { if (pendingRows.size){ e.preventDefault(); flushNow(); } });
+
     console.log('🔴 Logger: live started for', ctx.fileStem);
   };
   const stopLive = () => { running=false; if (observer){observer.disconnect(); observer=null;} console.log('⏸️ Logger: stopped'); };
-
-  const scrollerEl = () => document.querySelector('[class*="scrollerBase"]') || document.querySelector('[data-list-id="chat-messages"]')?.parentElement;
-
-  const backfillSinceLast = async (maxSteps=800) => {
-    setStatus('回収中…');
-    let steps=0;
-    while (steps++ < maxSteps) {
-      const rows = collectVisible().filter(r => !state.lastId || BigInt(r.messageId) > BigInt(state.lastId));
-      if (rows.length) { await appendRowsToDaily(rows); remember(rows); }
-      const sc = scrollerEl(); if (!sc) break;
-      sc.scrollTo({ top: 0, behavior: 'auto' });
-      await sleep(900);
-
-      let minId=null;
-      document.querySelectorAll(qMsg).forEach(n=>{
-        const id = n.getAttribute('data-list-item-id')?.match(/-(\d+)$/)?.[1];
-        if (id) minId = !minId ? id : (BigInt(id) < BigInt(minId) ? id : minId);
-      });
-      if (state.lastId && minId && BigInt(minId) <= BigInt(state.lastId)) break;
-    }
-    const last = collectVisible().filter(r => !state.lastId || BigInt(r.messageId) > BigInt(state.lastId));
-    if (last.length) { await appendRowsToDaily(last); remember(last); }
-    setStatus(`回収完了。lastId: ${state.lastId||'-'}`);
-  };
 
   /* ================================= UI ================================ */
   const panel = document.createElement('div');
@@ -480,10 +553,6 @@ a{color:#7aa2f7;text-decoration:none}
       <button id="dl-pick"  style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#111827;color:#e6edf3;cursor:pointer">フォルダ選択</button>
       <button id="dl-start" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#0b5;color:#fff;cursor:pointer">記録開始</button>
       <button id="dl-stop"  style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#555;color:#fff;cursor:pointer">停止</button>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-      <button id="dl-backfill" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#1f2937;color:#e6edf3;cursor:pointer">取りこぼし回収</button>
-      <button id="dl-openfile" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#1f2937;color:#e6edf3;cursor:pointer">今日のファイル名</button>
     </div>
     <div id="dl-ctx" style="opacity:.85;margin-bottom:4px"></div>
     <div id="dl-status" style="opacity:.85">lastId: -</div>`;
@@ -498,30 +567,28 @@ a{color:#7aa2f7;text-decoration:none}
     window.addEventListener('mouseup', ()=>{ dragging=false; panel.style.cursor='grab';});
   })();
 
+  const setStatus = (m) => panel.querySelector('#dl-status').textContent = m;
   const ctxDiv = panel.querySelector('#dl-ctx');
   const setCtxInfo = () => {
     ctxDiv.textContent = `server: ${ctx.guildName||ctx.guildPart} / channel: ${ctx.channelName||ctx.channelId} → ${ctx.fileStem}-YYYYMMDD.html (JST)`;
   };
-  const setStatus = (m) => panel.querySelector('#dl-status').textContent = m;
 
   panel.querySelector('#dl-pick').onclick = async ()=>{ try{ await pickDir(); setStatus('保存フォルダ OK'); }catch(e){ alert(e.message||e); } };
   panel.querySelector('#dl-start').onclick = async ()=>{
     try{
       if(!dirHandle) await pickDir();
-      await sleep(200);
-      const initial = collectVisible(); if(initial.length){ await appendRowsToDaily(initial); remember(initial); }
-      startLive(); setStatus(`記録中… lastId: ${state.lastId||'-'}`);
+      await sleep(100);
+      startLive();
+      setStatus(`記録中… lastId: ${state.lastId||'-'}`);
     }catch(e){ alert(e.message||e); }
   };
   panel.querySelector('#dl-stop').onclick = ()=>{ stopLive(); setStatus(`停止中。lastId: ${state.lastId||'-'}`); };
-  panel.querySelector('#dl-backfill').onclick = async ()=>{ try{ stopLive(); await backfillSinceLast(900); startLive(); }catch(e){ alert(e.message||e); } };
-  panel.querySelector('#dl-openfile').onclick = ()=>{ const name = dailyFileName(ymdJST()); alert(`今日のファイル名:\n${name}`); };
 
   // 初期表示
   setCtxInfo();
   setStatus(`lastId: ${storage.getItem(`${CH_KEY()}:lastId`)||'-'}`);
 
-  // URL/チャンネル切り替えに追随
+  // URL/チャンネル切り替えに追随（自動で出力先切替＆再開）
   onUrlChange(() => {
     const old = ctx;
     ctx = getContext();
@@ -534,6 +601,7 @@ a{color:#7aa2f7;text-decoration:none}
     startLive();
   });
 
-  console.log('✅ 準備完了: 「フォルダ選択」→「記録開始」。JST日次で安全追記します。');
+  console.log('✅ 準備完了: 「フォルダ選択」→「記録開始」。JST日次で“ほぼリアルタイム”に安全追記します。');
 })();
+
 ```
