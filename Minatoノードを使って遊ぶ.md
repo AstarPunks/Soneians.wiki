@@ -78,7 +78,7 @@ Contribute : https://github.com/foundry-rs/foundry/blob/master/CONTRIBUTING.md
 .xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx
 ```
 
-### プロジェクトの作成
+### hello-foundryプロジェクトの作成
 
 ```
 admin@Soneians:~$ forge init hello-foundry
@@ -172,7 +172,71 @@ admin@Soneians:~/hello-foundry$ tree
 12 directories, 61 files
 ```
 
+### Hello Worldコントラクトの作成
 
+```
+admin@Soneians:~/hello-foundry$ cat src/HelloWorld.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract HelloWorld {
+    string private greeting;
+
+    constructor(string memory _greeting) {
+        greeting = _greeting;
+    }
+
+    function greet() external view returns (string memory) {
+        return greeting;
+    }
+
+    function setGreeting(string calldata _greeting) external {
+        greeting = _greeting;
+    }
+}
+```
+
+### デプロイスクリプトを用意
+
+```
+admin@Soneians:~/hello-foundry$ cat script/HelloWorld.s.sol
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "forge-std/Script.sol";
+import {HelloWorld} from "../src/HelloWorld.sol";
+
+contract HelloWorldScript is Script {
+    function run() external {
+        // 環境変数 PRIVATE_KEY を読む
+        uint256 deployerKey = vm.envUint("PRIVATE_KEY");
+
+        vm.startBroadcast(deployerKey);
+        HelloWorld hw = new HelloWorld("Hello, Soneium!");
+        vm.stopBroadcast();
+
+        console2.log("HelloWorld deployed at:", address(hw));
+    }
+}
+```
+
+### foundry.toml を整える
+
+```
+admin@Soneians:~/hello-foundry$ cat foundry.toml 
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+
+[rpc_endpoints]
+minato = "http://127.0.0.1:8545"
+
+[default]
+chain_id = 1946
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
+```
 
 # 参考文献
 
