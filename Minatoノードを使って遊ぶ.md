@@ -5,7 +5,31 @@
  * [How to set up Soneium Minato node](https://github.com/AstarPunks/Soneians/wiki/How-to-set-up-Soneium-Minato-node)
  * [How to prepare test ETH on Soneium Minato (alchemy faucet method)](https://github.com/AstarPunks/Soneians/wiki/How-to-prepare-test-ETH-on-Soneium-Minato-(alchemy-faucet-method))
 
-## 
+## 事前確認
+
+### ノード同期状態を確認する
+
+ * resultにfalseが返ってくる場合は同期処理は完了している
+
+```
+admin@Soneians:~/soneium-minato-node$ curl -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_syncing","params":[],"id":1}'
+{"jsonrpc":"2.0","id":1,"result":false}
+```
+
+### ウォレットにMinato ETHがあるかを確認する
+
+ * ウォレットに0.1ETHを保有していることを自己RPCから確認できた
+
+```
+admin@Soneians:~/soneium-minato-node$ curl -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_getBalance","params":["0x53869B88306EB505f0fC66DaE482D42033F85253","latest"],"id":1}'
+{"jsonrpc":"2.0","id":1,"result":"0x16345785d8a0000"}
+admin@Soneians:~/soneium-minato-node$ python3 -c 'print(int("0x16345785d8a0000",16)/1e18)'
+0.1
+```
 
 # 参考文献
 
