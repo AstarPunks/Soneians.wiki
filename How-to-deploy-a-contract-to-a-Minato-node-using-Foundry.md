@@ -242,7 +242,7 @@ PRIVATE_KEY=0x[secret key]
 RPC_URL=http://127.0.0.1:8545
 ```
 
- * Load `.env`
+ * Load `.env` file
 
 ```
 admin@Soneians:~/hello-foundry$ set -a; source .env; set +a
