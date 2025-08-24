@@ -302,12 +302,46 @@ Sensitive values saved to: /home/admin/hello-foundry/cache/HelloWorld.s.sol/1946
 
 ### 動作確認
 
+ * コントラクトの実行
+
 ```
 admin@Soneians:~/hello-foundry$ ADDR=0x4B3a4b61304B242D022362a5C80d7fBc7ab25459
 admin@Soneians:~/hello-foundry$ cast call $ADDR "greet()(string)" --rpc-url $RPC_URL
 "Hello, Soneium!"
 ```
 
+ * コントラクトの状態変更
+
+```
+admin@Soneians:~/hello-foundry$ cast send $ADDR "setGreeting(string)" "GM, Soneians!" --rpc-url $RPC_URL --private-key $PRIVATE_KEY
+
+
+blockHash            0x45b43535375a1ed2572f6313effd39ca10fedbc12af6ac36b59f37f715ee5dcc
+blockNumber          16428738
+contractAddress      
+cumulativeGasUsed    73843
+effectiveGasPrice    100000252
+from                 0x53869B88306EB505f0fC66DaE482D42033F85253
+gasUsed              27687
+logs                 []
+logsBloom            0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+root                 
+status               1 (success)
+transactionHash      0xad638d5587682bf676c485512d93df1d8163be0b28c392bbdc8d4b7a7bfb2d61
+transactionIndex     1
+type                 2
+blobGasPrice         
+blobGasUsed          
+to                   0x4B3a4b61304B242D022362a5C80d7fBc7ab25459
+l1BaseFeeScalar      9736
+l1BlobBaseFee        534
+l1BlobBaseFeeScalar  1540079
+l1Fee                16094870726
+l1GasPrice           1033200781
+l1GasUsed            1600
+admin@Soneians:~/hello-foundry$ cast call $ADDR "greet()(string)" --rpc-url $RPC_URL
+"GM, Soneians!"
+```
 
 
 # 参考文献
