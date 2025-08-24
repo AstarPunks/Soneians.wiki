@@ -34,11 +34,11 @@ admin@Soneians:~/soneium-minato-node$ python3 -c 'print(int("0x16345785d8a0000",
 ### Minatoノード番号を確認する
 
 ```
-admin@Soneians:~/foundry$ curl -s -X POST http://127.0.0.1:8545 \
+admin@Soneians:~$ curl -s -X POST http://127.0.0.1:8545 \
   -H "Content-Type: application/json" \
   --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' | jq -r '.result'
 0x79a
-admin@Soneians:~/foundry$ printf "%d\n" 0x79a
+admin@Soneians:~$ printf "%d\n" 0x79a
 1946
 ```
 
@@ -47,7 +47,7 @@ admin@Soneians:~/foundry$ printf "%d\n" 0x79a
 ### Foundryのインストール
 
 ```
-admin@Soneians:~/foundry$ curl -L https://foundry.paradigm.xyz | bash
+admin@Soneians:~$ curl -L https://foundry.paradigm.xyz | bash
   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
                                  Dload  Upload   Total   Spent    Left  Speed
 100   167  100   167    0     0   1588      0 --:--:-- --:--:-- --:--:--  1575
