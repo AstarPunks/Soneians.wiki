@@ -1,4 +1,3 @@
-
 ## Register Soneium Minato (Testnet) in MetaMask
 
  * Check the network information for Soneium Minato (Testnet) from the [official Soneium documentation](https://docs.soneium.org/docs/builders/overview)
@@ -11,11 +10,15 @@
 
 ## Access the Alchemy faucet page
 
-On the [Alchemy faucet page](https://www.alchemy.com/faucets/soneium-minato), if you have 0.001 ETH on Ethereum Mainnet, you can claim 0.1 Minato ETH every 72 hours.
+ * On the [Alchemy faucet page](https://www.alchemy.com/faucets/soneium-minato), if you have 0.001 ETH on Ethereum Mainnet, you can claim 0.1 Minato ETH every 72 hours.
 
 <img width="1013" height="478" alt="image" src="https://github.com/user-attachments/assets/9b39b07a-7089-46ed-8c67-6debe0cdc79d" />
 
 <img width="827" height="458" alt="image" src="https://github.com/user-attachments/assets/bde05cb9-f69e-452b-bac6-9fb5868aef7a" />
+
+ * Confirm that you have received Minato ETH
+
+<img width="391" height="115" alt="image" src="https://github.com/user-attachments/assets/dc698afa-c7f2-4212-8210-c9dca2f47962" />
 
 # References
 
