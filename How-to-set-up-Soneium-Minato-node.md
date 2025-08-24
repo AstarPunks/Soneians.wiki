@@ -313,6 +313,33 @@ Sync progress   : 12%
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
 
+ * The status after synchronization.
+
+```
+admin@Soneians:~/soneium-minato-node$ bash minato-status.bash 
+Soneium Minato status @ 2025-08-24T13:58:45Z
+
+========== Basic Info (ChainID / BlockNumber / PeerCount) ==========
+Chain ID        : 0x79a (dec 1946)
+Block Number    : 0xfa9f5a (dec 16424794)
+Peer Count(EL)  : 0x3 (dec 3)
+
+========== Sync status (Execution Layer: eth_syncing) ==========
+eth_syncing     : false (fully synced)
+
+========== Latest block summary (EL: eth_getBlockByNumber latest) ==========
+{
+  "number": "0xfa9f5a",
+  "hash": "0x0894562bc3bcc2311979e65c946ba77261d58d8e162c16c34d9f978b3a610511",
+  "timestamp": "0x68ab1a94",
+  "gasUsed": "0xb440",
+  "gasLimit": "0x2625a00",
+  "baseFeePerGas": "0xfc"
+}
+
+========== Rollup node sync status (op-node: rollup_syncing) ==========
+```
+
 # Measuring performance while the node is running
 
 <img width="1121" height="712" alt="image" src="https://github.com/user-attachments/assets/6556c02d-f39c-443e-ba7c-3ab891fd6e90" />
