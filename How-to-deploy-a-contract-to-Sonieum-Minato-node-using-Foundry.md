@@ -1,7 +1,7 @@
 ## Preparation
 
 Before reading this wiki, please check the following wikis.  
-If you have completed the steps in them, you already have a fully synchronized Minato node and Minato ETH.
+If you have completed the steps in them, you already have a fully synchronized Minato node and You have Minato ETH.
 
  * [How to set up Soneium Minato node](https://github.com/AstarPunks/Soneians/wiki/How-to-set-up-Soneium-Minato-node)
  * [How to prepare test ETH on Soneium Minato (alchemy faucet method)](https://github.com/AstarPunks/Soneians/wiki/How-to-prepare-test-ETH-on-Soneium-Minato-(alchemy-faucet-method))
