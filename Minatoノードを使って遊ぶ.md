@@ -31,6 +31,10 @@ admin@Soneians:~/soneium-minato-node$ python3 -c 'print(int("0x16345785d8a0000",
 0.1
 ```
 
+# Foundryを使って遊ぶ
+
+
+
 # 参考文献
 
  * https://docs.soneium.org/docs/learn/tutorials/smart-contract-deployment/foundry
