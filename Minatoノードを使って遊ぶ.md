@@ -31,9 +31,41 @@ admin@Soneians:~/soneium-minato-node$ python3 -c 'print(int("0x16345785d8a0000",
 0.1
 ```
 
-# Foundryを使って遊ぶ
+## Foundryを使って遊ぶ
+
+### インストール
+
+```
+admin@Soneians:~/foundry$ curl -L https://foundry.paradigm.xyz | bash
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   167  100   167    0     0   1588      0 --:--:-- --:--:-- --:--:--  1575
+100  2196  100  2196    0     0   6489      0 --:--:-- --:--:-- --:--:--  6489
+Installing foundryup...
+
+Detected your preferred shell is bash and added foundryup to PATH.
+Run 'source /home/admin/.bashrc' or start a new terminal session to use foundryup.
+Then, simply run 'foundryup' to install Foundry.
+admin@Soneians:~/foundry$ exec $SHELL -l
+admin@Soneians:~/foundry$ foundryup
 
 
+.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx
+
+ ╔═╗ ╔═╗ ╦ ╦ ╔╗╔ ╔╦╗ ╦═╗ ╦ ╦         Portable and modular toolkit
+ ╠╣  ║ ║ ║ ║ ║║║  ║║ ╠╦╝ ╚╦╝    for Ethereum Application Development
+ ╚   ╚═╝ ╚═╝ ╝╚╝ ═╩╝ ╩╚═  ╩                 written in Rust.
+
+.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx
+
+Repo       : https://github.com/foundry-rs/foundry
+Book       : https://book.getfoundry.sh/
+Chat       : https://t.me/foundry_rs/
+Support    : https://t.me/foundry_support/
+Contribute : https://github.com/foundry-rs/foundry/blob/master/CONTRIBUTING.md
+
+.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx
+```
 
 # 参考文献
 
