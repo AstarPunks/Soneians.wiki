@@ -33,7 +33,7 @@ admin@Soneians:~/soneium-minato-node$ python3 -c 'print(int("0x16345785d8a0000",
 
 ## Foundryを使って遊ぶ
 
-### インストール
+### Foundryのインストール
 
 ```
 admin@Soneians:~/foundry$ curl -L https://foundry.paradigm.xyz | bash
