@@ -31,6 +31,17 @@ admin@Soneians:~/soneium-minato-node$ python3 -c 'print(int("0x16345785d8a0000",
 0.1
 ```
 
+### Minatoノード番号を確認する
+
+```
+admin@Soneians:~/foundry$ curl -s -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' | jq -r '.result'
+0x79a
+admin@Soneians:~/foundry$ printf "%d\n" 0x79a
+1946
+```
+
 ## Foundryを使って遊ぶ
 
 ### Foundryのインストール
