@@ -78,6 +78,102 @@ Contribute : https://github.com/foundry-rs/foundry/blob/master/CONTRIBUTING.md
 .xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx.xOx
 ```
 
+### プロジェクトの作成
+
+```
+admin@Soneians:~$ forge init hello-foundry
+Initializing /home/admin/hello-foundry...
+Installing forge-std in /home/admin/hello-foundry/lib/forge-std (url: Some("https://github.com/foundry-rs/forge-std"), tag: None)
+Cloning into '/home/admin/hello-foundry/lib/forge-std'...
+remote: Enumerating objects: 2201, done.
+remote: Counting objects: 100% (1043/1043), done.
+remote: Compressing objects: 100% (147/147), done.
+remote: Total 2201 (delta 964), reused 899 (delta 896), pack-reused 1158 (from 2)
+Receiving objects: 100% (2201/2201), 723.85 KiB | 20.11 MiB/s, done.
+Resolving deltas: 100% (1479/1479), done.
+    Installed forge-std tag=v1.10.0@8bbcf6e3f8f62f419e5429a0bd89331c85c37824
+    Initialized forge project
+admin@Soneians:~$ cd hello-foundry
+admin@Soneians:~/hello-foundry$ tree
+.
+├── README.md
+├── foundry.lock
+├── foundry.toml
+├── lib
+│   └── forge-std
+│       ├── CONTRIBUTING.md
+│       ├── LICENSE-APACHE
+│       ├── LICENSE-MIT
+│       ├── README.md
+│       ├── foundry.toml
+│       ├── package.json
+│       ├── scripts
+│       │   └── vm.py
+│       ├── src
+│       │   ├── Base.sol
+│       │   ├── Script.sol
+│       │   ├── StdAssertions.sol
+│       │   ├── StdChains.sol
+│       │   ├── StdCheats.sol
+│       │   ├── StdConstants.sol
+│       │   ├── StdError.sol
+│       │   ├── StdInvariant.sol
+│       │   ├── StdJson.sol
+│       │   ├── StdMath.sol
+│       │   ├── StdStorage.sol
+│       │   ├── StdStyle.sol
+│       │   ├── StdToml.sol
+│       │   ├── StdUtils.sol
+│       │   ├── Test.sol
+│       │   ├── Vm.sol
+│       │   ├── console.sol
+│       │   ├── console2.sol
+│       │   ├── interfaces
+│       │   │   ├── IERC1155.sol
+│       │   │   ├── IERC165.sol
+│       │   │   ├── IERC20.sol
+│       │   │   ├── IERC4626.sol
+│       │   │   ├── IERC6909.sol
+│       │   │   ├── IERC721.sol
+│       │   │   ├── IERC7540.sol
+│       │   │   ├── IERC7575.sol
+│       │   │   └── IMulticall3.sol
+│       │   └── safeconsole.sol
+│       └── test
+│           ├── CommonBase.t.sol
+│           ├── StdAssertions.t.sol
+│           ├── StdChains.t.sol
+│           ├── StdCheats.t.sol
+│           ├── StdConstants.t.sol
+│           ├── StdError.t.sol
+│           ├── StdJson.t.sol
+│           ├── StdMath.t.sol
+│           ├── StdStorage.t.sol
+│           ├── StdStyle.t.sol
+│           ├── StdToml.t.sol
+│           ├── StdUtils.t.sol
+│           ├── Vm.t.sol
+│           ├── compilation
+│           │   ├── CompilationScript.sol
+│           │   ├── CompilationScriptBase.sol
+│           │   ├── CompilationTest.sol
+│           │   └── CompilationTestBase.sol
+│           └── fixtures
+│               ├── broadcast.log.json
+│               ├── test.json
+│               └── test.toml
+├── script
+│   └── Counter.s.sol
+├── src
+│   └── Counter.sol
+└── test
+    └── Counter.t.sol
+
+12 directories, 61 files
+```
+
+
+
 # 参考文献
 
  * https://docs.soneium.org/docs/learn/tutorials/smart-contract-deployment/foundry
