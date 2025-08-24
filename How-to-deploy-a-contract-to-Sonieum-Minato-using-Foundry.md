@@ -205,7 +205,7 @@ admin@Soneians:~/hello-foundry$ cat script/HelloWorld.s.sol
 pragma solidity ^0.8.20;
 
 import {Script} from "forge-std/Script.sol";
-import {console2} from "forge-std/console2.sol"; // ← added
+import {console2} from "forge-std/console2.sol"; 
 import {HelloWorld} from "../src/HelloWorld.sol";
 
 contract HelloWorldScript is Script {
