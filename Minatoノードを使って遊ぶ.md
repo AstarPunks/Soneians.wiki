@@ -203,19 +203,19 @@ admin@Soneians:~/hello-foundry$ cat script/HelloWorld.s.sol
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import "forge-std/Script.sol";
+import {Script} from "forge-std/Script.sol";
+import {console2} from "forge-std/console2.sol"; // ← 追加
 import {HelloWorld} from "../src/HelloWorld.sol";
 
 contract HelloWorldScript is Script {
     function run() external {
-        // 環境変数 PRIVATE_KEY を読む
         uint256 deployerKey = vm.envUint("PRIVATE_KEY");
 
         vm.startBroadcast(deployerKey);
         HelloWorld hw = new HelloWorld("Hello, Soneium!");
         vm.stopBroadcast();
 
-        console2.log("HelloWorld deployed at:", address(hw));
+        console2.log("HelloWorld deployed at:", address(hw)); 
     }
 }
 ```
@@ -228,15 +228,87 @@ admin@Soneians:~/hello-foundry$ cat foundry.toml
 src = "src"
 out = "out"
 libs = ["lib"]
-
-[rpc_endpoints]
-minato = "http://127.0.0.1:8545"
-
-[default]
 chain_id = 1946
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
 ```
+
+### .env に秘密鍵とRPCを設定
+
+ * .envファイルの作成
+
+```
+admin@Soneians:~/hello-foundry$ cat .env 
+PRIVATE_KEY=0x[secret key]
+RPC_URL=http://127.0.0.1:8545
+```
+
+ * .envを読み込ませる
+
+```
+admin@Soneians:~/hello-foundry$ set -a; source .env; set +a
+```
+
+### コンパイル&デプロイ
+
+```
+admin@Soneians:~/hello-foundry$ forge build
+[⠊] Compiling...
+[⠔] Compiling 1 files with Solc 0.8.30
+[⠒] Solc 0.8.30 finished in 401.46ms
+Compiler run successful!
+admin@Soneians:~/hello-foundry$ forge script script/HelloWorld.s.sol:HelloWorldScript \
+  --rpc-url $RPC_URL \
+  --broadcast \
+  --private-key $PRIVATE_KEY
+[⠊] Compiling...
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  HelloWorld deployed at: 0x4B3a4b61304B242D022362a5C80d7fBc7ab25459
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 1946
+
+Estimated gas price: 0.000000505 gwei
+
+Estimated total gas used for script: 526575
+
+Estimated amount required: 0.000000000265920375 ETH
+
+==========================
+
+##### soneium-minato-testnet
+✅  [Success] Hash: 0x870e4587b3bdf97638d01b58f25ad4da5160c13e3fdcec87d2a3db5bc192910a
+Contract Address: 0x4B3a4b61304B242D022362a5C80d7fBc7ab25459
+Block: 16427595
+Paid: 0.000000000102479674 ETH (405058 gas * 0.000000253 gwei)
+
+✅ Sequence #1 on soneium-minato-testnet | Total Paid: 0.000000000102479674 ETH (405058 gas * avg 0.000000253 gwei)
+                                                                                                                                                                                                           
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /home/admin/hello-foundry/broadcast/HelloWorld.s.sol/1946/run-latest.json
+
+Sensitive values saved to: /home/admin/hello-foundry/cache/HelloWorld.s.sol/1946/run-latest.json
+```
+
+### 動作確認
+
+```
+admin@Soneians:~/hello-foundry$ ADDR=0x4B3a4b61304B242D022362a5C80d7fBc7ab25459
+admin@Soneians:~/hello-foundry$ cast call $ADDR "greet()(string)" --rpc-url $RPC_URL
+"Hello, Soneium!"
+```
+
+
 
 # 参考文献
 
