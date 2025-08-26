@@ -36,4 +36,5 @@ admin@Soneians:~$ printf "%d\n" 0x79a
  * [How to deploy a contract to Sonieum Minato using Foundry](https://github.com/AstarPunks/Soneians/wiki/How-to-deploy-a-contract-to-Sonieum-Minato-using-Foundry)
  * https://docs.soneium.org/docs/builders/overview
  * https://docs.optimism.io/operators/node-operators/json-rpc
+ * https://github.com/ethereum/execution-apis
  * https://ethereum.org/en/developers/docs/apis/json-rpc/
