@@ -340,6 +340,20 @@ eth_syncing     : false (fully synced)
 ========== Rollup node sync status (op-node: rollup_syncing) ==========
 ```
 
+ * As of August 2025, I confirmed that it uses about 950GB of disk space to complete synchronization.
+
+```
+admin@Soneians:~$ df -h
+Filesystem       Size  Used Avail Use% Mounted on
+udev             7.7G     0  7.7G   0% /dev
+tmpfs            1.6G  676K  1.6G   1% /run
+/dev/nvme0n1p1   1.3T  954G  274G  78% /
+tmpfs            7.7G     0  7.7G   0% /dev/shm
+tmpfs            5.0M     0  5.0M   0% /run/lock
+/dev/nvme0n1p15  124M   12M  113M  10% /boot/efi
+tmpfs            1.6G     0  1.6G   0% /run/user/1000
+```
+
 # Measuring performance while the node is running
 
 <img width="1121" height="712" alt="image" src="https://github.com/user-attachments/assets/6556c02d-f39c-443e-ba7c-3ab891fd6e90" />
