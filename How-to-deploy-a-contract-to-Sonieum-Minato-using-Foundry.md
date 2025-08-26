@@ -346,3 +346,4 @@ admin@Soneians:~/hello-foundry$ cast call $ADDR "greet()(string)" --rpc-url $RPC
 
  * https://docs.soneium.org/docs/learn/tutorials/smart-contract-deployment/foundry
  * https://github.com/foundry-rs/foundry
+ * https://github.com/AstarPunks/hello-foundry
