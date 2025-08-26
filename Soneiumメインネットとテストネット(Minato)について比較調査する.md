@@ -35,5 +35,5 @@ admin@Soneians:~$ printf "%d\n" 0x79a
  * [How to claim Minato ETH on Soneium Minato (alchemy faucet method)](https://github.com/AstarPunks/Soneians/wiki/How-to-claim-Minato-ETH-on-Soneium-Minato-(alchemy-faucet-method))
  * [How to deploy a contract to Sonieum Minato using Foundry](https://github.com/AstarPunks/Soneians/wiki/How-to-deploy-a-contract-to-Sonieum-Minato-using-Foundry)
  * https://docs.soneium.org/docs/builders/overview
-
+ * https://docs.optimism.io/operators/node-operators/json-rpc
 
