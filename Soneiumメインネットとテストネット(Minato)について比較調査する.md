@@ -1,4 +1,8 @@
-Soneiumメインネットとテストネット(Minato)について比較調査しようとしています。
+Soneiumメインネットとテストネット(Minato)について比較調査します。
+この調査のためのインスピレーションを与えてくれたs.k broに感謝します。
+
+<img width="1108" height="515" alt="image" src="https://github.com/user-attachments/assets/107077af-c59f-4da0-977e-0f703fa017b6" />
+
 
 ## イーサリアムチェーンIDの確認
 
