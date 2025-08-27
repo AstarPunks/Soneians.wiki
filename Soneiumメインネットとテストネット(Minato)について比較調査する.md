@@ -67,7 +67,6 @@ admin@Soneians:~$ printf "%d\n" 0x79a
  * MainnetのチェーンIDは1868
  * MinatoのチェーンIDは1946
 
-
 ## 独自構築したMinato nodeのRPCサーバで使用できるメソッドの一覧
 
 ### probe_methods.pyの用意
@@ -358,6 +357,40 @@ Done.
 | web3   | [`web3_clientVersion`](https://ethereum.org/en/developers/docs/apis/json-rpc/#web3_clientversion)                                           |     ✅     |                                                                                     |
 | web3   | [`web3_sha3`](https://ethereum.org/en/developers/docs/apis/json-rpc/#web3_sha3)                                                             |     ✅     | exists (param error expected)                                                       |
 
+## クライアントバージョン
+
+### Public Mainnet RPC Server
+
+```
+(.venv) admin@Soneians:~$ curl -X POST https://rpc.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":67}'
+{"jsonrpc":"2.0","id":67,"result":"Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3"}
+```
+
+### Public Minato RPC Server
+
+```
+(.venv) admin@Soneians:~$ curl -X POST https://rpc.minato.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":67}'
+{"jsonrpc":"2.0","id":67,"result":"Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3"}
+```
+
+### 独自構築したMinato nodeのRPCサーバ
+
+```
+(.venv) admin@Soneians:~$ curl -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":67}'
+{"jsonrpc":"2.0","id":67,"result":"Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3"}
+```
+
+### まとめ
+
+ * Public Mainnet RPC Serverではモジュール一覧を取得することは許可されていない
+ * Public Minato RPC Serverではdebug以外のモジュールが許可されている
+ * 独自構築したMinato nodeのRPCサーバでは全てのモジュールの使用が許可されている
 
 
 
