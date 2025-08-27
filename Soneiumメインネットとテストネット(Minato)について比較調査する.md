@@ -359,31 +359,23 @@ Done.
 
 ## クライアントバージョン
 
-### Public Mainnet RPC Server
-
 ```
-(.venv) admin@Soneians:~$ curl -X POST https://rpc.soneium.org \
-  -H "Content-Type: application/json" \
-  --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":67}'
-{"jsonrpc":"2.0","id":67,"result":"Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3"}
-```
-
-### Public Minato RPC Server
-
-```
-(.venv) admin@Soneians:~$ curl -X POST https://rpc.minato.soneium.org \
-  -H "Content-Type: application/json" \
-  --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":67}'
-{"jsonrpc":"2.0","id":67,"result":"Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3"}
-```
-
-### 独自構築したMinato nodeのRPCサーバ
-
-```
-(.venv) admin@Soneians:~$ curl -X POST http://127.0.0.1:8545 \
-  -H "Content-Type: application/json" \
-  --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":67}'
-{"jsonrpc":"2.0","id":67,"result":"Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3"}
+(.venv) admin@Soneians:~$ for RPC in \
+  https://rpc.soneium.org \
+  https://rpc.minato.soneium.org \
+  http://127.0.0.1:8545
+do
+  echo "== $RPC =="
+  curl -s -X POST "$RPC" -H "Content-Type: application/json" \
+    --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":1}' \
+  | jq -r '.result'
+done
+== https://rpc.soneium.org ==
+Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3
+== https://rpc.minato.soneium.org ==
+Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3
+== http://127.0.0.1:8545 ==
+Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3
 ```
 
 ## ネットバージョン
@@ -588,7 +580,59 @@ Done.
 
 ### まとめ
 
- *  "miner": "0x4200000000000000000000000000000000000011"の値は全て同一になった。
+ *  "miner": "0x4200000000000000000000000000000000000011"の値は全て同一になった。これは事実上シーケンサーは1つかいないことを意味する。
+
+## シーケンサーの集中度合いを調査する
+
+### Public Mainnet RPC Server
+
+```
+(.venv) admin@Soneians:~$ cat sequencer_distribution_check.py 
+import requests
+
+RPC="https://rpc.soneium.org"
+START=0xA3000   # 適当な開始ブロック
+END=0xA3100     # 適当な終了ブロック
+
+counts = {}
+for num in range(START, END+1):
+    hexnum = hex(num)
+    payload = {"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":[hexnum, False]}
+    r = requests.post(RPC, json=payload).json()
+    miner = r["result"]["miner"]
+    counts[miner] = counts.get(miner,0)+1
+
+print(counts)
+(.venv) admin@Soneians:~$ python sequencer_distribution_check.py
+{'0x4200000000000000000000000000000000000011': 257}
+```
+
+### Public Minato RPC Server
+
+```
+(.venv) admin@Soneians:~$ cat sequencer_distribution_check.py 
+import requests
+
+RPC="https://rpc.minato.soneium.org"
+START=0xA3000   # 適当な開始ブロック
+END=0xA3100     # 適当な終了ブロック
+
+counts = {}
+for num in range(START, END+1):
+    hexnum = hex(num)
+    payload = {"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":[hexnum, False]}
+    r = requests.post(RPC, json=payload).json()
+    miner = r["result"]["miner"]
+    counts[miner] = counts.get(miner,0)+1
+
+print(counts)
+(.venv) admin@Soneians:~$ python sequencer_distribution_check.py 
+{'0x4200000000000000000000000000000000000011': 257}
+```
+
+### まとめ
+
+ * シーケンサーはmainnetもminatoも一台しかいない
 
 
 # 参考文献
