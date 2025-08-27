@@ -386,9 +386,38 @@ Done.
 {"jsonrpc":"2.0","id":67,"result":"Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3"}
 ```
 
+## ネットバージョン
+
+### Public Mainnet RPC Server
+
+```
+ curl -X POST https://rpc.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"net_version","params":[],"id":67}'
+{"jsonrpc":"2.0","id":67,"result":"1868"}
+```
+
+### Public Minato RPC Server
+
+```
+(.venv) admin@Soneians:~$ curl -X POST https://rpc.minato.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"net_version","params":[],"id":67}'
+{"jsonrpc":"2.0","id":67,"result":"1946"}
+```
+
+### 独自構築したMinato nodeのRPCサーバ
+
+```
+(.venv) admin@Soneians:~$ curl -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"net_version","params":[],"id":67}'
+{"jsonrpc":"2.0","id":67,"result":"1946"}
+```
+
 ### まとめ
 
- * クライアントバージョンは全てGeth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3だった
+ * net_versionとeth_chainidでとれる値は同一
 
 # 参考文献
 
