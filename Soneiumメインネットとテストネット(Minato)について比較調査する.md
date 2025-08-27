@@ -650,4 +650,5 @@ print(counts)
  * https://docs.optimism.io/operators/node-operators/json-rpc
  * https://docs.soneium.org/docs/builders/contracts
  * https://etherscan.io/address/0xC67A8c5f22b40274Ca7C4A56Db89569Ee2AD3FAb
+ * https://etherscan.io/address/0x6776BE80dBAda6A02B5F2095cF13734ac303B8d1
  * https://l2beat.com/scaling/projects/soneium
