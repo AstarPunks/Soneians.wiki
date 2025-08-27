@@ -711,7 +711,6 @@ print(counts)
 # result の 32bytes が owner アドレス（後半20bytes）です
 ```
 
-
 ## SystemConfig コントラクトを確認
 
 ### Mainnet
@@ -732,7 +731,25 @@ print(counts)
 0x000000000000000000000000f0ab0441c8f4b89b561ae685b98c6ad5175e0cab
 ```
 
+## Gnosis Safe(マルチシグ)か否かを調べる
 
+### Mainnet
+
+```
+(.venv) admin@Soneians:~$ cast call 0x509182eC226b3B71D36A3255A80EF0b1A9D43033 "getOwners()(address[])" --rpc-url https://ethereum.publicnode.com
+[0xd45F9F3990C48AfA5C90404c7a748b4c23FB2cba, 0x94e9Ef16A9eF6C37164A7BCA6CFb03b52d23AF7E, 0x420537Ec5e82CDE86f04F3d61F3aD56F7c7dD32B, 0xb9269f274E7Edc73bf3d923E347d0784e4a5e452, 0xD6db4b8aD9b8BD4665B968fab017ffEAb546F94a, 0xba1a565d2bF6D27F451a459308f423219478c5cB]
+(.venv) admin@Soneians:~$ cast call 0x509182eC226b3B71D36A3255A80EF0b1A9D43033 "getThreshold()(uint256)" --rpc-url https://ethereum.publicnode.com
+3
+```
+
+### Minato
+
+```
+(.venv) admin@Soneians:~$ cast call 0xB278818732E5BEbb742dc4Aa0617ccd1Dec76b65 "getOwners()(address[])" --rpc-url https://ethereum-sepolia.publicnode.com
+[0x48FF760E582c3740336656349684b4FD4c6ED88F, 0x2b3Aa0Dc0622eFb9426F5A44015aE9151Bd8224C, 0xEc33045FA66cF43E9b5b9F332dc124dbc71c0917, 0x83cC8195856b0463dEd5f052021009b7985FDa2C, 0x127Bae6Fc751dC92111a359500ae91EB437f3dCb]
+(.venv) admin@Soneians:~$ cast call 0xB278818732E5BEbb742dc4Aa0617ccd1Dec76b65 "getThreshold()(uint256)" --rpc-url https://ethereum-sepolia.publicnode.com
+2
+```
 
 
 
