@@ -632,7 +632,7 @@ print(counts)
 
 ### まとめ
 
- * シーケンサーはmainnetもminatoも一台しかいない
+ * やはりシーケンサーはmainnetもminatoも一台しかいない
 
 
 # 参考文献
@@ -644,5 +644,6 @@ print(counts)
  * https://ethereum.org/en/developers/docs/apis/json-rpc/
  * https://github.com/ethereum/execution-apis
  * https://docs.optimism.io/operators/node-operators/json-rpc
-
-
+ * https://docs.soneium.org/docs/builders/contracts
+ * https://etherscan.io/address/0xC67A8c5f22b40274Ca7C4A56Db89569Ee2AD3FAb
+ * https://l2beat.com/scaling/projects/soneium
