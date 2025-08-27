@@ -1,8 +1,6 @@
 Soneiumメインネットとテストネット(Minato)について比較調査します。
 この調査のためのインスピレーションを与えてくれたs.k broに感謝します。
 
- * https://discord.com/channels/1260952177917038725/1260952178604904523/1409544040982253628
-
 <img width="1108" height="515" alt="image" src="https://github.com/user-attachments/assets/107077af-c59f-4da0-977e-0f703fa017b6" />
 
 ## 使用できるRPCモジュールの一覧
@@ -420,6 +418,48 @@ Done.
 ### まとめ
 
  * net_versionとeth_chainidでとれる値は同一
+
+## P2P接続数
+
+### Public Mainnet RPC Server
+
+```
+(.venv) admin@Soneians:~$ curl -X POST https://rpc.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"net_peerCount","params":[],"id":1}'
+{"jsonrpc":"2.0","id":1,"result":"0x2b"}
+(.venv) admin@Soneians:~$ printf "%d\n" 0x2b
+43
+```
+
+### Public Minato RPC Server
+
+```
+(.venv) admin@Soneians:~$ curl -X POST https://rpc.minato.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"net_peerCount","params":[],"id":1}'
+{"jsonrpc":"2.0","id":1,"result":"0x4"}
+(.venv) admin@Soneians:~$ printf "%d\n" 0x4
+4
+```
+
+### 独自構築したMinato nodeのRPCサーバ
+
+```
+(.venv) admin@Soneians:~$ curl -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"net_peerCount","params":[],"id":1}'
+{"jsonrpc":"2.0","id":1,"result":"0x3"}
+(.venv) admin@Soneians:~$ printf "%d\n" 0x3
+3
+```
+
+### まとめ
+
+ * Public Mainnet RPC Serverは43 Peer接続
+ * Public Minato RPC Serverは4 Peer接続
+ * 独自構築したMinato nodeのRPCサーバは3 Peer接続
+
 
 # 参考文献
 
