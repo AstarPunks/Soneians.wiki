@@ -751,8 +751,10 @@ print(counts)
 2
 ```
 
+### まとめ
 
-
+ * メインネットには6人の管理者がおり、3人の署名が必要
+ * Minatoには5人の管理者がおり、2人の署名が必要
 
 
 # 参考文献
@@ -765,8 +767,5 @@ print(counts)
  * https://github.com/ethereum/execution-apis
  * https://docs.optimism.io/operators/node-operators/json-rpc
  * https://docs.soneium.org/docs/builders/contracts
- * https://etherscan.io/address/0xC67A8c5f22b40274Ca7C4A56Db89569Ee2AD3FAb
+ * https://etherscan.io/
  * https://l2beat.com/scaling/projects/soneium
- * https://rpc.ankr.com/eth
- * https://rpc.ankr.com/eth_sepolia
- * https://soneium.blockscout.com/address/0x4200000000000000000000000000000000000011
