@@ -63,6 +63,11 @@ admin@Soneians:~$ printf "%d\n" 0x79a
 1946
  ```
 
+### まとめ
+
+ * MainnetのチェーンIDは1868
+ * MinatoのチェーンIDは1946
+
 
 # 参考文献
 
