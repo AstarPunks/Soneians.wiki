@@ -3,10 +3,45 @@ Soneiumメインネットとテストネット(Minato)について比較調査�
 
 <img width="1108" height="515" alt="image" src="https://github.com/user-attachments/assets/107077af-c59f-4da0-977e-0f703fa017b6" />
 
+## 使用できるメソッドの一覧
+
+### Public Mainnet RPC Server
+
+```
+admin@Soneians:~$ curl -X POST https://rpc.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"rpc_modules","params":[],"id":1}'
+{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}
+```
+
+### Public Minato RPC Server
+
+```
+admin@Soneians:~$ curl -X POST https://rpc.minato.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"rpc_modules","params":[],"id":1}'
+{"jsonrpc":"2.0","id":1,"result":{"eth":"1.0","net":"1.0","rpc":"1.0","txpool":"1.0","web3":"1.0"}}
+```
+
+### 独自構築したMinato nodeのRPCサーバ
+
+```
+admin@Soneians:~$ curl -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"rpc_modules","params":[],"id":1}'
+{"jsonrpc":"2.0","id":1,"result":{"debug":"1.0","eth":"1.0","net":"1.0","rpc":"1.0","txpool":"1.0","web3":"1.0"}}
+```
+
+### まとめ
+
+ * Public Mainnet RPC Serverではメソッド一覧を取得することは許可されていない
+ * Public Minato RPC Serverではdebug以外のメソッドが許可されている
+ * 独自構築したMinato nodeのRPCサーバでは全てのメソッドの使用が許可されている
+
 
 ## イーサリアムチェーンIDの確認
 
- * MainNet
+### Public Mainnet RPC Server
 
 ```
 admin@Soneians:~$ curl -s -X POST https://rpc.soneium.org/ \
@@ -17,7 +52,7 @@ admin@Soneians:~$ printf "%d\n" 0x74c
 1868
 ```
 
- * Minato
+### Public Minato RPC Server
 
  ```
  admin@Soneians:~$  curl -s -X POST https://rpc.minato.soneium.org/ \
