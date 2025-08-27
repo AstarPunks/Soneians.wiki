@@ -584,7 +584,7 @@ Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3
 
 ### まとめ
 
- *  "miner": "0x4200000000000000000000000000000000000011"の値は全て同一になった。これは事実上シーケンサーは1つかいないことを意味する。
+"miner": "0x4200000000000000000000000000000000000011"の値は全て同一になったが、OP Stack系L2では、各L2ブロックの miner（= coinbase）は固定のプリデプロイSequencerFeeVaultアドレス 0x4200000000000000000000000000000000000011 になります。これは手数料の受け口であって、オペレーターの実体を表わすわけではない。
 
 ## シーケンサーの集中度合いを調査する
 
@@ -636,7 +636,8 @@ print(counts)
 
 ### まとめ
 
- * やはりシーケンサーはmainnetもminatoも一台しかいない
+ * シーケンサーは現状、mainnetもminatoも一台しかいないみたい。
+ * Soneiumのシーケンス手数料で得た利益は[0x4200000000000000000000000000000000000011](https://soneium.blockscout.com/address/0x4200000000000000000000000000000000000011)のコントラクトを見ることでわかる。
 
 
 # 参考文献
@@ -650,5 +651,7 @@ print(counts)
  * https://docs.optimism.io/operators/node-operators/json-rpc
  * https://docs.soneium.org/docs/builders/contracts
  * https://etherscan.io/address/0xC67A8c5f22b40274Ca7C4A56Db89569Ee2AD3FAb
- * https://etherscan.io/address/0x6776BE80dBAda6A02B5F2095cF13734ac303B8d1
  * https://l2beat.com/scaling/projects/soneium
+ * https://rpc.ankr.com/eth
+ * https://rpc.ankr.com/eth_sepolia
+ * https://soneium.blockscout.com/address/0x4200000000000000000000000000000000000011
