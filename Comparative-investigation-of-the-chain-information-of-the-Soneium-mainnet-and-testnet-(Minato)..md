@@ -1,6 +1,6 @@
 # Soneium Mainnet and Testnet (Minato) Comparison Study
 
-I would like to thank s.k bro for the inspiration for this investigation.
+I would like to thank s.k bro for the inspiration for this investigation.ヽ(´ー`)ノ
 
 <img width="1108" height="515" alt="image" src="https://github.com/user-attachments/assets/107077af-c59f-4da0-977e-0f703fa017b6" />
 
