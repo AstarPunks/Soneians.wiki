@@ -588,14 +588,7 @@ Done.
 
 ### まとめ
 
- * Public Mainnet RPC Serverは43 Peer接続
- * Public Minato RPC Serverは4 Peer接続
- * 独自構築したMinato nodeのRPCサーバは3 Peer接続
-
-
-
-curl -s -X POST <RPC> -H "Content-Type: application/json" \
-  --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["0xA3B1C", false],"id":1}'
+ *  "miner": "0x4200000000000000000000000000000000000011"の値は全て同一になった。
 
 
 # 参考文献
