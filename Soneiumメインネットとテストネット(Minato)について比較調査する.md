@@ -639,6 +639,104 @@ print(counts)
  * シーケンサーは現状、mainnetもminatoも一台しかいないみたい。
  * Soneium Mainnetで得たシーケンサー手数料で得た利益は[0x4200000000000000000000000000000000000011](https://soneium.blockscout.com/address/0x4200000000000000000000000000000000000011)のコントラクトを見ることでわかる。
 
+## L1のProxyAdminのオーナーを確認
+
+### Mainnet
+
+```
+(.venv) admin@Soneians:~$ curl -s -X POST https://ethereum.publicnode.com \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc":"2.0",
+    "id":1,
+    "method":"eth_call",
+    "params":[
+      {"to":"0x89889b569c3a505f3640ee1bd0ac1d557f436d2a","data":"0x8da5cb5b"},
+      "latest"
+    ]
+  }'
+{"jsonrpc":"2.0","id":1,"result":"0x0000000000000000000000005a0aae59d09fccbddb6c6cceb07b7279367c3d2a"}
+# result の 32bytes が owner アドレス（後半20bytes）です
+```
+
+### Minato
+
+```
+(.venv) admin@Soneians:~$ curl -s -X POST https://ethereum-sepolia.publicnode.com \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc":"2.0",
+    "id":1,
+    "method":"eth_call",
+    "params":[
+      {"to":"0x4Ca9608Fef202216bc21D543798ec854539bAAd3","data":"0x8da5cb5b"},
+      "latest"
+    ]
+  }'
+{"jsonrpc":"2.0","id":1,"result":"0x000000000000000000000000b278818732e5bebb742dc4aa0617ccd1dec76b65"}
+# result の 32bytes が owner アドレス（後半20bytes）です
+```
+
+## L2のProxyAdminのオーナーを確認
+
+### Mainnet
+
+```
+(.venv) admin@Soneians:~$ curl -s -X POST https://rpc.soneium.org  \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc":"2.0","id":1,"method":"eth_call",
+    "params":[
+      {"to":"0x4200000000000000000000000000000000000018","data":"0x8da5cb5b"},
+      "latest"
+    ]
+  }'
+{"jsonrpc":"2.0","id":1,"result":"0x0000000000000000000000006b1bae59d09fccbddb6c6cceb07b7279367c4e3b"}
+# result の 32bytes が owner アドレス（後半20bytes）です
+```
+
+### Minato
+
+```
+(.venv) admin@Soneians:~$ curl -s -X POST https://rpc.minato.soneium.org  \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc":"2.0","id":1,"method":"eth_call",
+    "params":[
+      {"to":"0x4200000000000000000000000000000000000018","data":"0x8da5cb5b"},
+      "latest"
+    ]
+  }'
+{"jsonrpc":"2.0","id":1,"result":"0x0000000000000000000000002fc3ffc903729a0f03966b917003800b145f67f3"}
+# result の 32bytes が owner アドレス（後半20bytes）です
+```
+
+
+## SystemConfig コントラクトを確認
+
+### Mainnet
+
+```
+(.venv) admin@Soneians:~$ cast call 0x7a8ed66b319911a0f3e7288bddab30d9c0c875c3 "owner()(address)" --rpc-url https://ethereum.publicnode.com
+0x509182eC226b3B71D36A3255A80EF0b1A9D43033
+(.venv) admin@Soneians:~$ cast call 0x7a8ed66b319911a0f3e7288bddab30d9c0c875c3 "batcherHash()(bytes32)" --rpc-url https://ethereum.publicnode.com
+0x0000000000000000000000006776be80dbada6a02b5f2095cf13734ac303b8d1
+```
+
+### Minato
+
+```
+(.venv) admin@Soneians:~$ cast call 0x4Ca9608Fef202216bc21D543798ec854539bAAd3 "owner()(address)" --rpc-url https://ethereum-sepolia.publicnode.com
+0xB278818732E5BEbb742dc4Aa0617ccd1Dec76b65
+(.venv) admin@Soneians:~$ cast call 0x4Ca9608Fef202216bc21D543798ec854539bAAd3 "batcherHash()(bytes32)" --rpc-url https://ethereum-sepolia.publicnode.com
+0x000000000000000000000000f0ab0441c8f4b89b561ae685b98c6ad5175e0cab
+```
+
+
+
+
+
+
 
 # 参考文献
 
