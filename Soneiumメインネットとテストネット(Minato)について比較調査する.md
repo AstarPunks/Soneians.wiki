@@ -68,6 +68,9 @@ admin@Soneians:~$ printf "%d\n" 0x79a
  * MainnetのチェーンIDは1868
  * MinatoのチェーンIDは1946
 
+## OpenRPC Proxyサーバを起動してrpc_discoverメソッドを利用できるようにする
+
+
 
 # 参考文献
 
