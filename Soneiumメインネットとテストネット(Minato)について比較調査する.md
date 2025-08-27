@@ -461,6 +461,143 @@ Done.
  * 独自構築したMinato nodeのRPCサーバは3 Peer接続
 
 
+## ブロックに関する情報
+
+### Public Mainnet RPC Server
+
+```
+(.venv) admin@Soneians:~$ curl -X POST https://rpc.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["0xA3B1C", false],"id":1}' | jq
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "baseFeePerGas": "0xfb",
+    "blobGasUsed": "0x0",
+    "difficulty": "0x0",
+    "excessBlobGas": "0x0",
+    "extraData": "0x",
+    "gasLimit": "0x3938700",
+    "gasUsed": "0xab72",
+    "hash": "0xc88fa66c0a9480042a690670025679e1d815f3c044323bd19b2de90826131f10",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "miner": "0x4200000000000000000000000000000000000011",
+    "mixHash": "0x7656337e1bcfee94666fe9caa33b54f97b1621fdfff02578b8fcbaac78a27f0f",
+    "nonce": "0x0000000000000000",
+    "number": "0xa3b1c",
+    "parentBeaconBlockRoot": "0x1f001a08db4819c261250fcddd8c0a9ed6fa439fd3d311167f2e9b5cefd25708",
+    "parentHash": "0x9cca6798f66389d4247f9aa70389b49dcf5e7f79b2b93f2a1c56c47b964aae53",
+    "receiptsRoot": "0xff4a43e2ac267ab1c1e91e0a863a7ba28865cca6ef1d6af5dc9209ce3cd68a04",
+    "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+    "size": "0x347",
+    "stateRoot": "0x9b79e60a1f84dc1f05abc9bc81c6668a299b642af0d597803f8b35d67f82d6a2",
+    "timestamp": "0x6761ffd7",
+    "transactions": [
+      "0xf3098e4eaf093ed3138931fb96f8d6eea1ec38d703fabf91ad889378143f1e4b"
+    ],
+    "transactionsRoot": "0xde1104756ac3db2605faee112613a2cd5d3d78d5373a36b253d590074cc5a08d",
+    "uncles": [],
+    "withdrawals": [],
+    "withdrawalsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+  }
+}
+```
+
+### Public Minato RPC Server
+
+```
+(.venv) admin@Soneians:~$ curl -X POST https://rpc.minato.soneium.org \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["0xA3B1C", false],"id":1}' | jq
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "baseFeePerGas": "0xfc",
+    "blobGasUsed": "0x0",
+    "difficulty": "0x0",
+    "excessBlobGas": "0x0",
+    "extraData": "0x",
+    "gasLimit": "0x1c9c380",
+    "gasUsed": "0xab5a",
+    "hash": "0xf54eea9f4a6cb33cda4f1da1fa16196264df355d25d34df9cd141dcd3b80475e",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "miner": "0x4200000000000000000000000000000000000011",
+    "mixHash": "0x40ed0d91338a2d46b81f3c96162dd47b822154e4c7de05787b912c3b61c918f3",
+    "nonce": "0x0000000000000000",
+    "number": "0xa3b1c",
+    "parentBeaconBlockRoot": "0x44124739b9b7e4928b8669686042fce6d8e36f5391dca3414337a901f3e58170",
+    "parentHash": "0xd920b8ca1b0c33550a8e8d4d7f52e76affd4ef948dcc75b86957154f15ba17b2",
+    "receiptsRoot": "0x5c101a09c804044bb9688818486c790b7c0a68b6f2f0f9178b1b00e9afbabf10",
+    "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+    "size": "0x347",
+    "stateRoot": "0xe3eeae75190fe23ed83221a852f5d94a5cf4eaf8224b7cd3e1e4d753023afc94",
+    "timestamp": "0x66ca5218",
+    "transactions": [
+      "0xaacea9991cb584243ebb9c6359e105d3f5487d7b75cdb34d231d371980abd990"
+    ],
+    "transactionsRoot": "0xb6dd4cd27d79916158aeae7c8caa8472e01349f9cfe304e06bc84edab68c0274",
+    "uncles": [],
+    "withdrawals": [],
+    "withdrawalsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+  }
+}
+```
+
+### 独自構築したMinato nodeのRPCサーバ
+
+```
+(.venv) admin@Soneians:~$ curl -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["0xA3B1C", false],"id":1}' | jq
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "baseFeePerGas": "0xfc",
+    "blobGasUsed": "0x0",
+    "difficulty": "0x0",
+    "excessBlobGas": "0x0",
+    "extraData": "0x",
+    "gasLimit": "0x1c9c380",
+    "gasUsed": "0xab5a",
+    "hash": "0xf54eea9f4a6cb33cda4f1da1fa16196264df355d25d34df9cd141dcd3b80475e",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "miner": "0x4200000000000000000000000000000000000011",
+    "mixHash": "0x40ed0d91338a2d46b81f3c96162dd47b822154e4c7de05787b912c3b61c918f3",
+    "nonce": "0x0000000000000000",
+    "number": "0xa3b1c",
+    "parentBeaconBlockRoot": "0x44124739b9b7e4928b8669686042fce6d8e36f5391dca3414337a901f3e58170",
+    "parentHash": "0xd920b8ca1b0c33550a8e8d4d7f52e76affd4ef948dcc75b86957154f15ba17b2",
+    "receiptsRoot": "0x5c101a09c804044bb9688818486c790b7c0a68b6f2f0f9178b1b00e9afbabf10",
+    "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+    "size": "0x347",
+    "stateRoot": "0xe3eeae75190fe23ed83221a852f5d94a5cf4eaf8224b7cd3e1e4d753023afc94",
+    "timestamp": "0x66ca5218",
+    "transactions": [
+      "0xaacea9991cb584243ebb9c6359e105d3f5487d7b75cdb34d231d371980abd990"
+    ],
+    "transactionsRoot": "0xb6dd4cd27d79916158aeae7c8caa8472e01349f9cfe304e06bc84edab68c0274",
+    "uncles": [],
+    "withdrawals": [],
+    "withdrawalsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+  }
+}
+```
+
+### まとめ
+
+ * Public Mainnet RPC Serverは43 Peer接続
+ * Public Minato RPC Serverは4 Peer接続
+ * 独自構築したMinato nodeのRPCサーバは3 Peer接続
+
+
+
+curl -s -X POST <RPC> -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["0xA3B1C", false],"id":1}'
+
+
 # 参考文献
 
  * [How to set up Soneium Minato node](https://github.com/AstarPunks/Soneians/wiki/How-to-set-up-Soneium-Minato-node)
