@@ -388,11 +388,7 @@ Done.
 
 ### まとめ
 
- * Public Mainnet RPC Serverではモジュール一覧を取得することは許可されていない
- * Public Minato RPC Serverではdebug以外のモジュールが許可されている
- * 独自構築したMinato nodeのRPCサーバでは全てのモジュールの使用が許可されている
-
-
+ * クライアントバージョンは全てGeth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3だった
 
 # 参考文献
 
