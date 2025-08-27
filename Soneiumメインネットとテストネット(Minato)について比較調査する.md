@@ -1,6 +1,8 @@
 Soneiumメインネットとテストネット(Minato)について比較調査します。
 この調査のためのインスピレーションを与えてくれたs.k broに感謝します。
 
+ * https://discord.com/channels/1260952177917038725/1260952178604904523/1409544040982253628
+
 <img width="1108" height="515" alt="image" src="https://github.com/user-attachments/assets/107077af-c59f-4da0-977e-0f703fa017b6" />
 
 ## 使用できるRPCモジュールの一覧
