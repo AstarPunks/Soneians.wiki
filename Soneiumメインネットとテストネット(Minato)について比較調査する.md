@@ -256,77 +256,78 @@ Done.
 
 ### 使用可能なメソッドのテーブル一覧
 
-| Module | Method | Available | Note |
-|---|---|:---:|---|
-| debug | `debug_accountRange` | ✅ | exists (param error expected) |
-| debug | `debug_blockProfile` | ✅ | exists (param error expected) |
-| debug | `debug_cpuProfile` | ✅ | exists (param error expected) |
-| debug | `debug_dumpBlock` | ✅ | exists (param error expected) |
-| debug | `debug_gcStats` | ✅ |  |
-| debug | `debug_getBadBlocks` | ✅ |  |
-| debug | `debug_getRawBlock` | ✅ | exists (param error expected) |
-| debug | `debug_getRawHeader` | ✅ | exists (param error expected) |
-| debug | `debug_getRawReceipts` | ✅ | exists (param error expected) |
-| debug | `debug_getRawTransaction` | ✅ | exists (param error expected) |
-| debug | `debug_goTrace` | ✅ | exists (param error expected) |
-| debug | `debug_memStats` | ✅ |  |
-| debug | `debug_preimage` | ✅ | exists (param error expected) |
-| debug | `debug_setHead` | ✅ | exists (param error expected) |
-| debug | `debug_startCPUProfile` | ✅ | exists (param error expected) |
-| debug | `debug_startGoTrace` | ✅ | exists (param error expected) |
-| debug | `debug_stopCPUProfile` | ✅ | exists (param error expected) |
-| debug | `debug_stopGoTrace` | ✅ | exists (param error expected) |
-| debug | `debug_storageRangeAt` | ✅ | exists (param error expected) |
-| debug | `debug_traceBlockByHash` | ✅ | exists (param error expected) |
-| debug | `debug_traceBlockByNumber` | ✅ | exists (param error expected) |
-| debug | `debug_traceCall` | ✅ | exists (param error expected) |
-| debug | `debug_traceTransaction` | ✅ | exists (param error expected) |
-| debug | `debug_verbosity` | ✅ | exists (param error expected) |
-| debug | `debug_vmodule` | ✅ | exists (param error expected) |
-| debug | `debug_writeBlockProfile` | ✅ | exists (param error expected) |
-| eth | `eth_blockNumber` | ✅ |  |
-| eth | `eth_call` | ✅ | exists (param error expected) |
-| eth | `eth_chainId` | ✅ |  |
-| eth | `eth_createAccessList` | ✅ | exists (param error expected) |
-| eth | `eth_estimateGas` | ✅ | exists (param error expected) |
-| eth | `eth_feeHistory` | ✅ | exists (param error expected) |
-| eth | `eth_gasPrice` | ✅ |  |
-| eth | `eth_getBalance` | ✅ | exists (param error expected) |
-| eth | `eth_getBlockByHash` | ✅ | exists (param error expected) |
-| eth | `eth_getBlockByNumber` | ✅ | exists (param error expected) |
-| eth | `eth_getBlockReceipts` | ✅ | exists (param error expected) |
-| eth | `eth_getCode` | ✅ | exists (param error expected) |
-| eth | `eth_getFilterChanges` | ✅ | exists (param error expected) |
-| eth | `eth_getFilterLogs` | ✅ | exists (param error expected) |
-| eth | `eth_getLogs` | ✅ | exists (param error expected) |
-| eth | `eth_getProof` | ✅ | exists (param error expected) |
-| eth | `eth_getStorageAt` | ✅ | exists (param error expected) |
-| eth | `eth_getTransactionByBlockHashAndIndex` | ✅ | exists (param error expected) |
-| eth | `eth_getTransactionByBlockNumberAndIndex` | ✅ | exists (param error expected) |
-| eth | `eth_getTransactionByHash` | ✅ | exists (param error expected) |
-| eth | `eth_getTransactionCount` | ✅ | exists (param error expected) |
-| eth | `eth_getTransactionReceipt` | ✅ | exists (param error expected) |
-| eth | `eth_getUncleByBlockHashAndIndex` | ✅ | exists (param error expected) |
-| eth | `eth_getUncleByBlockNumberAndIndex` | ✅ | exists (param error expected) |
-| eth | `eth_getUncleCountByBlockHash` | ✅ | exists (param error expected) |
-| eth | `eth_getUncleCountByBlockNumber` | ✅ | exists (param error expected) |
-| eth | `eth_maxPriorityFeePerGas` | ✅ |  |
-| eth | `eth_newBlockFilter` | ✅ |  |
-| eth | `eth_newFilter` | ✅ | exists (param error expected) |
-| eth | `eth_newPendingTransactionFilter` | ✅ |  |
-| eth | `eth_protocolVersion` | ❌ | unavailable: -32601 the method eth_protocolVersion does not exist/is not available |
-| eth | `eth_sendRawTransaction` | ✅ | exists (param error expected) |
-| eth | `eth_syncing` | ✅ |  |
-| eth | `eth_uninstallFilter` | ✅ | exists (param error expected) |
-| net | `net_listening` | ✅ |  |
-| net | `net_peerCount` | ✅ |  |
-| net | `net_version` | ✅ |  |
-| txpool | `txpool_content` | ✅ |  |
-| txpool | `txpool_contentFrom` | ✅ | exists (param error expected) |
-| txpool | `txpool_inspect` | ✅ |  |
-| txpool | `txpool_status` | ✅ |  |
-| web3 | `web3_clientVersion` | ✅ |  |
-| web3 | `web3_sha3` | ✅ | exists (param error expected) |
+| Module | Method                                                                                                                                      | Available | Note                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | :-------: | ----------------------------------------------------------------------------------- |
+| debug  | [`debug_accountRange`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_accountrange)                                |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_blockProfile`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_blockprofile)                                |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_cpuProfile`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_cpuprofile)                                    |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_dumpBlock`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_dumpblock)                                      |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_gcStats`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_gcstats)                                          |     ✅     |                                                                                     |
+| debug  | [`debug_getBadBlocks`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_getbadblocks)                                |     ✅     |                                                                                     |
+| debug  | [`debug_getRawBlock`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_getrawblock)                                  |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_getRawHeader`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_getrawheader)                                |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_getRawReceipts`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_getrawreceipts)                            |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_getRawTransaction`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_getrawtransaction)                      |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_goTrace`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_gotrace)                                          |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_memStats`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_memstats)                                        |     ✅     |                                                                                     |
+| debug  | [`debug_preimage`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_preimage)                                        |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_setHead`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_sethead)                                          |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_startCPUProfile`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_startcpuprofile)                          |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_startGoTrace`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_startgotrace)                                |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_stopCPUProfile`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_stopcpuprofile)                            |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_stopGoTrace`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_stopgotrace)                                  |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_storageRangeAt`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_storagerangeat)                            |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_traceBlockByHash`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_traceblockbyhash)                        |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_traceBlockByNumber`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_traceblockbynumber)                    |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_traceCall`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_tracecall)                                      |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_traceTransaction`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_tracetransaction)                        |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_verbosity`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_verbosity)                                      |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_vmodule`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_vmodule)                                          |     ✅     | exists (param error expected)                                                       |
+| debug  | [`debug_writeBlockProfile`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debug_writeblockprofile)                      |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_blockNumber`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_blocknumber)                                                 |     ✅     |                                                                                     |
+| eth    | [`eth_call`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_call)                                                               |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_chainId`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_chainid)                                                         |     ✅     |                                                                                     |
+| eth    | [`eth_createAccessList`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_createaccesslist)                                       |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_estimateGas`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_estimategas)                                                 |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_feeHistory`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_feehistory)                                                   |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_gasPrice`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_gasprice)                                                       |     ✅     |                                                                                     |
+| eth    | [`eth_getBalance`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getbalance)                                                   |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getBlockByHash`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getblockbyhash)                                           |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getBlockByNumber`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getblockbynumber)                                       |     ✅     | exists (param error expected)                                                       |
+| eth    | `eth_getBlockReceipts`                                                                                                                      |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getCode`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getcode)                                                         |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getFilterChanges`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getfilterchanges)                                       |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getFilterLogs`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getfilterlogs)                                             |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getLogs`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getlogs)                                                         |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getProof`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getproof)                                                       |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getStorageAt`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getstorageat)                                               |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getTransactionByBlockHashAndIndex`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_gettransactionbyblockhashandindex)     |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getTransactionByBlockNumberAndIndex`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_gettransactionbyblocknumberandindex) |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getTransactionByHash`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_gettransactionbyhash)                               |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getTransactionCount`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_gettransactioncount)                                 |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getTransactionReceipt`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_gettransactionreceipt)                             |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getUncleByBlockHashAndIndex`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getunclebyblockhashandindex)                 |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getUncleByBlockNumberAndIndex`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getunclebyblocknumberandindex)             |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getUncleCountByBlockHash`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getunclecountbyblockhash)                       |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_getUncleCountByBlockNumber`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getunclecountbyblocknumber)                   |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_maxPriorityFeePerGas`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_maxpriorityfeepergas)                               |     ✅     |                                                                                     |
+| eth    | [`eth_newBlockFilter`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_newblockfilter)                                           |     ✅     |                                                                                     |
+| eth    | [`eth_newFilter`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_newfilter)                                                     |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_newPendingTransactionFilter`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_newpendingtransactionfilter)                 |     ✅     |                                                                                     |
+| eth    | `eth_protocolVersion`                                                                                                                       |     ❌     | unavailable: -32601 the method eth\_protocolVersion does not exist/is not available |
+| eth    | [`eth_sendRawTransaction`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_sendrawtransaction)                                   |     ✅     | exists (param error expected)                                                       |
+| eth    | [`eth_syncing`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_syncing)                                                         |     ✅     |                                                                                     |
+| eth    | [`eth_uninstallFilter`](https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_uninstallfilter)                                         |     ✅     | exists (param error expected)                                                       |
+| net    | [`net_listening`](https://ethereum.org/en/developers/docs/apis/json-rpc/#net_listening)                                                     |     ✅     |                                                                                     |
+| net    | [`net_peerCount`](https://ethereum.org/en/developers/docs/apis/json-rpc/#net_peercount)                                                     |     ✅     |                                                                                     |
+| net    | [`net_version`](https://ethereum.org/en/developers/docs/apis/json-rpc/#net_version)                                                         |     ✅     |                                                                                     |
+| txpool | [`txpool_content`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-txpool#txpool_content)                                       |     ✅     |                                                                                     |
+| txpool | [`txpool_contentFrom`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-txpool#txpool_contentfrom)                               |     ✅     | exists (param error expected)                                                       |
+| txpool | [`txpool_inspect`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-txpool#txpool_inspect)                                       |     ✅     |                                                                                     |
+| txpool | [`txpool_status`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-txpool#txpool_status)                                         |     ✅     |                                                                                     |
+| web3   | [`web3_clientVersion`](https://ethereum.org/en/developers/docs/apis/json-rpc/#web3_clientversion)                                           |     ✅     |                                                                                     |
+| web3   | [`web3_sha3`](https://ethereum.org/en/developers/docs/apis/json-rpc/#web3_sha3)                                                             |     ✅     | exists (param error expected)                                                       |
+
 
 ## イーサリアムチェーンIDの確認
 
