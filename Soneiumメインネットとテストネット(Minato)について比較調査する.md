@@ -378,6 +378,10 @@ Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3
 Geth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3
 ```
 
+### まとめ
+
+ * クライアントは全部同じGeth/v1.101511.0-stable-68075997/linux-amd64/go1.24.3を使用している
+
 ## ネットバージョン
 
 ### Public Mainnet RPC Server
