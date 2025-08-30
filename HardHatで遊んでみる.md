@@ -1,0 +1,81 @@
+## Node.jsをanyenvでインストールする
+
+```
+admin@Soneians:~$ anyenv install nodenv
+admin@Soneians:~$ exec $SHELL -l
+admin@Soneians:~$ nodenv install 22.19.0
+admin@Soneians:~$ nodenv global 22.19.0
+admin@Soneians:~$ node -v
+v22.19.0
+admin@Soneians:~$ npm -v
+10.9.3
+```
+
+## HardHat入門
+
+### 作業用ディレクトリの作成
+
+```
+admin@Soneians:~$ mkdir hardhat-playground && cd hardhat-playground
+admin@Soneians:~/hardhat-playground$ 
+```
+
+### Hardhatをインストールする
+
+```
+admin@Soneians:~/hardhat-playground$ npm install --save-dev hardhat
+
+added 57 packages in 2s
+
+14 packages are looking for funding
+  run `npm fund` for details
+```
+
+### HardHatを初期化する
+
+```
+admin@Soneians:~/hardhat-playground$ npx hardhat --init
+
+ █████  █████                         ███  ███                  ███      ██████
+░░███  ░░███                         ░███ ░███                 ░███     ███░░███
+ ░███   ░███   ██████  ████████   ███████ ░███████    ██████  ███████  ░░░  ░███
+ ░██████████  ░░░░░███░░███░░███ ███░░███ ░███░░███  ░░░░░███░░░███░      ████░
+ ░███░░░░███   ███████ ░███ ░░░ ░███ ░███ ░███ ░███   ███████  ░███      ░░░░███
+ ░███   ░███  ███░░███ ░███     ░███ ░███ ░███ ░███  ███░░███  ░███ ███ ███ ░███
+ █████  █████░░███████ █████    ░░███████ ████ █████░░███████  ░░█████ ░░██████
+░░░░░  ░░░░░  ░░░░░░░ ░░░░░      ░░░░░░░ ░░░░ ░░░░░  ░░░░░░░    ░░░░░   ░░░░░░
+
+👷 Welcome to Hardhat v3.0.3 👷
+
+✔ Which version of Hardhat would you like to use? · hardhat-3
+✔ Where would you like to initialize the project?
+
+Please provide either a relative or an absolute path: · .
+✔ What type of project would you like to initialize? · node-test-runner-viem
+✔ Hardhat only supports ESM projects. Would you like to change "./package.json" to turn your project into ESM? (Y/n) · true
+✨ Template files copied ✨
+✔ You need to install the necessary dependencies using the following command:
+npm install --save-dev "@nomicfoundation/hardhat-toolbox-viem@^5.0.0" "@nomicfoundation/hardhat-ignition@^3.0.0" "@types/node@^22.8.5" "forge-std@foundry-rs/forge-std#v1.9.4" "typescript@~5.8.0" "viem@^2.30.0"
+
+Do you want to run it now? (Y/n) · true
+
+npm install --save-dev "@nomicfoundation/hardhat-toolbox-viem@^5.0.0" "@nomicfoundation/hardhat-ignition@^3.0.0" "@types/node@^22.8.5" "forge-std@foundry-rs/forge-std#v1.9.4" "typescript@~5.8.0" "viem@^2.30.0"
+
+added 110 packages, and audited 168 packages in 30s
+
+54 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+✨ Dependencies installed ✨
+Give Hardhat a star on Github if you're enjoying it! ⭐️✨
+
+     https://github.com/NomicFoundation/hardhat
+```
+
+# 参考文献
+
+ * https://github.com/NomicFoundation/hardhat
+
+
+ 
