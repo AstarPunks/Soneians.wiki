@@ -293,9 +293,6 @@ x after = 6
 ```
 
 
-
-
-
 # 参考文献
 
  * [How to set up Soneium Minato node](https://github.com/AstarPunks/Soneians/wiki/How-to-set-up-Soneium-Minato-node)
