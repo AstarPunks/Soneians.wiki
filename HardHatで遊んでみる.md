@@ -163,6 +163,83 @@ admin@Soneians:~$ printf "%d\n" 0x7a69
 
 31337が返ってきた場合は起動が成功している。ヽ(´ー`)ノ
 
+### hardhat.config.tsを編集する
+
+ * hardhat18545とminatoネットワークを追加する
+
+```
+admin@Soneians:~/hardhat-playground$ cat hardhat.config.ts
+import type { HardhatUserConfig } from "hardhat/config";
+
+import hardhatToolboxViemPlugin from "@nomicfoundation/hardhat-toolbox-viem";
+import { configVariable } from "hardhat/config";
+
+const config: HardhatUserConfig = {
+  plugins: [hardhatToolboxViemPlugin],
+  solidity: {
+    profiles: {
+      default: {
+        version: "0.8.28",
+      },
+      production: {
+        version: "0.8.28",
+        settings: {
+          optimizer: {
+            enabled: true,
+            runs: 200,
+          },
+        },
+      },
+    },
+  },
+  networks: {
+    hardhatMainnet: {
+      type: "edr-simulated",
+      chainType: "l1",
+    },
+    hardhatOp: {
+      type: "edr-simulated",
+      chainType: "op",
+    },
+    sepolia: {
+      type: "http",
+      chainType: "l1",
+      url: configVariable("SEPOLIA_RPC_URL"),
+      accounts: [configVariable("SEPOLIA_PRIVATE_KEY")],
+    },
+    hardhat18545: {
+      type: "http",
+      chainType: "l1",
+      url: "http://127.0.0.1:18545",
+      chainId: 31337,
+      accounts: [configVariable("HARDHAT18545_PRIVATE_KEY")],
+    },
+    minato: {
+      type: "http",
+      chainType: "l2",
+      url: "http://127.0.0.1:8545",
+    　chainId: 1946,
+      accounts: [configVariable("MINATO_PRIVATE_KEY")],
+    },
+  },
+};
+
+export default config;
+```
+
+### .envを用意する
+
+```
+admin@Soneians:~/hardhat-playground$ cat .env
+HARDHAT18545_PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+```
+
+```
+npm i -D @nomicfoundation/hardhat-ignition
+```
+
+
+
 # 参考文献
 
  * [How to set up Soneium Minato node](https://github.com/AstarPunks/Soneians/wiki/How-to-set-up-Soneium-Minato-node)
@@ -173,3 +250,4 @@ admin@Soneians:~$ printf "%d\n" 0x7a69
  * https://nomic.foundation/
  * https://github.com/NomicFoundation/slang
  * https://docs.soneium.org/docs/learn/tutorials/deploying-an-nft-dapp/deploying-an-nft-with-hardhat
+ * https://docs.soneium.org/docs/learn/tutorials/smart-contract-deployment/hardhat
