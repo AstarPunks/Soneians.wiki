@@ -250,7 +250,7 @@ async function main() {
 main().catch((e) => { console.error(e); process.exit(1); });
 ```
 
-### コンパイル
+### コントラクトをコンパイルする
 
 ```
 admin@Soneians:~/hardhat-playground$ npx hardhat compile
@@ -277,7 +277,7 @@ Running Solidity tests
 
 ```
 
-### Hardhatのローカルノードにデプロイ
+### Hardhatのローカルノードにコントラクトをデプロイする
 
 ```
 admin@Soneians:~/hardhat-playground$ npx hardhat run scripts/deployCounter.ts --network hardhat18545
