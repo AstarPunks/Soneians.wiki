@@ -1,3 +1,18 @@
+
+## HardhatとFoundryの比較
+
+| 項目      | Hardhat              | Foundry (forge/anvil/cast) |
+| ------- | -------------------- | -------------------------- |
+| ベース言語   | JS/TS (Node.js)      | Rust（使うのはSolidity）         |
+| テスト言語   | JS/TS + ethers.js    | Solidity そのもの              |
+| ローカルノード | `npx hardhat node`   | `anvil`                    |
+| 実行速度    | 普通                   | **めちゃ速い**                  |
+| プラグイン   | 豊富                   | 少ないが標準機能が強力                |
+| 学習カーブ   | JS経験者にやさしい           | Solidity漬けになるがRust色は強め     |
+| フロント連携  | React, Next.js と相性よし | 単体利用が中心。フロントは別で準備          |
+
+ * HardHatはdapps開発に向いており、Foundryは速度重視で低レイヤーの研究に向いている
+
 ## Node.jsをanyenvでインストールする
 
 ```
@@ -76,6 +91,5 @@ Give Hardhat a star on Github if you're enjoying it! ⭐️✨
 # 参考文献
 
  * https://github.com/NomicFoundation/hardhat
-
-
- 
+ * https://nomic.foundation/
+ * https://docs.soneium.org/docs/learn/tutorials/deploying-an-nft-dapp/deploying-an-nft-with-hardhat
