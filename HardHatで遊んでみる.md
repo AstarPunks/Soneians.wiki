@@ -274,7 +274,6 @@ Running Solidity tests
 
 
   3 passing
-
 ```
 
 ### Hardhatのローカルノードにコントラクトをデプロイする
