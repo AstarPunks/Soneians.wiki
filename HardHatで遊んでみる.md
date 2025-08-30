@@ -68,6 +68,7 @@ admin@Soneians:~/hardhat-playground$ npx hardhat --init
 Please provide either a relative or an absolute path: · .
 ✔ What type of project would you like to initialize? · node-test-runner-viem
 ✔ Hardhat only supports ESM projects. Would you like to change "./package.json" to turn your project into ESM? (Y/n) · true
+
 ✨ Template files copied ✨
 ✔ You need to install the necessary dependencies using the following command:
 npm install --save-dev "@nomicfoundation/hardhat-toolbox-viem@^5.0.0" "@nomicfoundation/hardhat-ignition@^3.0.0" "@types/node@^22.8.5" "forge-std@foundry-rs/forge-std#v1.9.4" "typescript@~5.8.0" "viem@^2.30.0"
@@ -76,7 +77,7 @@ Do you want to run it now? (Y/n) · true
 
 npm install --save-dev "@nomicfoundation/hardhat-toolbox-viem@^5.0.0" "@nomicfoundation/hardhat-ignition@^3.0.0" "@types/node@^22.8.5" "forge-std@foundry-rs/forge-std#v1.9.4" "typescript@~5.8.0" "viem@^2.30.0"
 
-added 110 packages, and audited 168 packages in 30s
+added 110 packages, and audited 168 packages in 29s
 
 54 packages are looking for funding
   run `npm fund` for details
@@ -88,8 +89,56 @@ Give Hardhat a star on Github if you're enjoying it! ⭐️✨
      https://github.com/NomicFoundation/hardhat
 ```
 
+### コンパイル
+
+```
+admin@Soneians:~/hardhat-playground$ npx hardhat compile
+Compiling your Solidity contracts...
+Downloading solc 0.8.28
+Downloading solc 0.8.28 (WASM build)
+Compiled 1 Solidity file with solc 0.8.28 (evm target: cancun)
+```
+
+### テスト実行
+
+```
+admin@Soneians:~/hardhat-playground$ npx hardhat test
+Compiling your Solidity contracts...
+
+Nothing to compile
+
+Running Solidity tests
+
+  contracts/Counter.t.sol:CounterTest
+    ✔ test_InitialValue()
+    ✔ test_IncByZero()
+    ✔ testFuzz_Inc(uint8) (runs: 256)
+
+
+  3 passing
+
+Running node:test tests
+
+  Counter
+    ✔ Should emit the Increment event when calling the inc() function
+    ✔ The sum of the Increment events should match the current value
+
+
+  2 passing (1761ms)
+```
+
+### ローカルノードの起動
+
+
+
+
 # 参考文献
 
+ * [How to set up Soneium Minato node](https://github.com/AstarPunks/Soneians/wiki/How-to-set-up-Soneium-Minato-node)
+ * [How to claim Minato ETH on Soneium Minato (alchemy faucet method)](https://github.com/AstarPunks/Soneians/wiki/How-to-claim-Minato-ETH-on-Soneium-Minato-(alchemy-faucet-method))
+ * [How to deploy a contract to Sonieum Minato using Foundry](https://github.com/AstarPunks/Soneians/wiki/How-to-deploy-a-contract-to-Sonieum-Minato-using-Foundry)
+ * [Comparative investigation of the chain information of the Soneium mainnet and testnet (Minato)](https://github.com/AstarPunks/Soneians/wiki/Comparative-investigation-of-the-chain-information-of-the-Soneium-mainnet-and-testnet-(Minato))
  * https://github.com/NomicFoundation/hardhat
  * https://nomic.foundation/
+ * https://github.com/NomicFoundation/slang
  * https://docs.soneium.org/docs/learn/tutorials/deploying-an-nft-dapp/deploying-an-nft-with-hardhat
