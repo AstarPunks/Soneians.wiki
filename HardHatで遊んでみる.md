@@ -1,15 +1,16 @@
 
-## HardhatとFoundryの比較
+## Hardhat v3 と Foundry の比較
 
-| 項目      | Hardhat              | Foundry (forge/anvil/cast) |
-| ------- | -------------------- | -------------------------- |
-| ベース言語   | JS/TS (Node.js)      | Rust（使うのはSolidity）         |
-| テスト言語   | JS/TS + ethers.js    | Solidity そのもの              |
-| ローカルノード | `npx hardhat node`   | `anvil`                    |
-| 実行速度    | 普通                   | **めちゃ速い**                  |
-| プラグイン   | 豊富                   | 少ないが標準機能が強力                |
-| 学習カーブ   | JS経験者にやさしい           | Solidity漬けになるがRust色は強め     |
-| フロント連携  | React, Next.js と相性よし | 単体利用が中心。フロントは別で準備          |
+| 項目        | Hardhat v3 (toolbox-viem)           | Foundry (forge/anvil/cast)        |
+|-------------|-------------------------------------|-----------------------------------|
+| ベース言語   | Node.js（設定はTS/JS）、実行は **viem** | Rust（ただし使うのは Solidity）        |
+| テスト言語   | **Solidity（標準サポート）**、JS/TS も可 | Solidity そのもの                     |
+| ローカルノード | `npx hardhat node`（edrベース）       | `anvil`                           |
+| 実行速度     | v2より高速化したが Rust には劣る          | **爆速**（コンパイル/実行が超速い）         |
+| プラグイン   | v2より整理された。Ignition非推奨、**viem標準** | 少ないが標準機能が強力（fuzz, snapshot） |
+| 学習カーブ   | JS経験者にもやさしい。**Solidityテストも書ける** | Solidity漬けになる。Rust文化がベース        |
+| フロント連携 | React / Next.js / wagmi / viem と相性◎ | 単体利用が中心。フロントは別で準備            |
+
 
  * HardHatはdapps開発に向いており、Foundryは速度重視で低レイヤーの研究に向いている
 
