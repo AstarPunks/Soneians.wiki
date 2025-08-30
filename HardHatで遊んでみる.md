@@ -129,8 +129,39 @@ Running node:test tests
 
 ### ローカルノードの起動
 
+ * デフォルトではport 8545でポートをopenしようとするが、minato nodeと共存させるため、port 18545でオープンした。
 
+```
+admin@Soneians:~/hardhat-playground$ npx hardhat node --port 18545
+Started HTTP and WebSocket JSON-RPC server at http://127.0.0.1:18545/
 
+Accounts
+========
+
+WARNING: Funds sent on live network to accounts with publicly known private keys WILL BE LOST.
+
+Account #0:  0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 (10000 ETH)
+Private Key: 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+
+Account #1:  0x70997970c51812dc3a010c7d01b50e0d17dc79c8 (10000 ETH)
+Private Key: 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
+
+Account #2:  0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc (10000 ETH)
+Private Key: 0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a
+```
+
+### ローカルノードの起動確認
+
+```
+admin@Soneians:~$ curl -s -X POST http://127.0.0.1:18545 \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+{"jsonrpc":"2.0","id":1,"result":"0x7a69"}
+admin@Soneians:~$ printf "%d\n" 0x7a69
+31337
+```
+
+31337が返ってきた場合は起動が成功している。ヽ(´ー`)ノ
 
 # 参考文献
 
