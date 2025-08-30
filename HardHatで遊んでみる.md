@@ -38,7 +38,7 @@ admin@Soneians:~/hardhat-playground$
 ### Hardhatをインストールする
 
 ```
-admin@Soneians:~/hardhat-playground$ npm install --save-dev hardhat
+admin@Soneians:~/hardhat-playground$ npm install --save-dev hardhat dotenv
 
 added 57 packages in 2s
 
@@ -99,34 +99,6 @@ Downloading solc 0.8.28 (WASM build)
 Compiled 1 Solidity file with solc 0.8.28 (evm target: cancun)
 ```
 
-### テスト実行
-
-```
-admin@Soneians:~/hardhat-playground$ npx hardhat test
-Compiling your Solidity contracts...
-
-Nothing to compile
-
-Running Solidity tests
-
-  contracts/Counter.t.sol:CounterTest
-    ✔ test_InitialValue()
-    ✔ test_IncByZero()
-    ✔ testFuzz_Inc(uint8) (runs: 256)
-
-
-  3 passing
-
-Running node:test tests
-
-  Counter
-    ✔ Should emit the Increment event when calling the inc() function
-    ✔ The sum of the Increment events should match the current value
-
-
-  2 passing (1761ms)
-```
-
 ### ローカルノードの起動
 
  * デフォルトではport 8545でポートをopenしようとするが、minato nodeと共存させるため、port 18545でオープンした。
@@ -145,9 +117,6 @@ Private Key: 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
 
 Account #1:  0x70997970c51812dc3a010c7d01b50e0d17dc79c8 (10000 ETH)
 Private Key: 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
-
-Account #2:  0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc (10000 ETH)
-Private Key: 0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a
 ```
 
 ### ローカルノードの起動確認
@@ -169,57 +138,46 @@ admin@Soneians:~$ printf "%d\n" 0x7a69
 
 ```
 admin@Soneians:~/hardhat-playground$ cat hardhat.config.ts
+// hardhat.config.ts
+import "dotenv/config";
 import type { HardhatUserConfig } from "hardhat/config";
-
-import hardhatToolboxViemPlugin from "@nomicfoundation/hardhat-toolbox-viem";
-import { configVariable } from "hardhat/config";
+import hardhatToolboxViem from "@nomicfoundation/hardhat-toolbox-viem";
 
 const config: HardhatUserConfig = {
-  plugins: [hardhatToolboxViemPlugin],
+  plugins: [hardhatToolboxViem],
+
   solidity: {
     profiles: {
-      default: {
-        version: "0.8.28",
-      },
+      default: { version: "0.8.28" },
       production: {
         version: "0.8.28",
-        settings: {
-          optimizer: {
-            enabled: true,
-            runs: 200,
-          },
-        },
+        settings: { optimizer: { enabled: true, runs: 200 } },
       },
     },
   },
+
   networks: {
-    hardhatMainnet: {
-      type: "edr-simulated",
-      chainType: "l1",
-    },
-    hardhatOp: {
-      type: "edr-simulated",
-      chainType: "op",
-    },
-    sepolia: {
-      type: "http",
-      chainType: "l1",
-      url: configVariable("SEPOLIA_RPC_URL"),
-      accounts: [configVariable("SEPOLIA_PRIVATE_KEY")],
-    },
+    hardhatMainnet: { type: "edr-simulated", chainType: "l1" },
+    hardhatOp:      { type: "edr-simulated", chainType: "op" },
+
     hardhat18545: {
       type: "http",
       chainType: "l1",
       url: "http://127.0.0.1:18545",
       chainId: 31337,
-      accounts: [configVariable("HARDHAT18545_PRIVATE_KEY")],
+      accounts: process.env.HARDHAT18545_PRIVATE_KEY
+        ? [process.env.HARDHAT18545_PRIVATE_KEY]
+        : [],
     },
+
     minato: {
       type: "http",
-      chainType: "l2",
+      chainType: "generic",
       url: "http://127.0.0.1:8545",
-    　chainId: 1946,
-      accounts: [configVariable("MINATO_PRIVATE_KEY")],
+      chainId: 1946,
+      accounts: process.env.MINATO_PRIVATE_KEY
+        ? [process.env.MINATO_PRIVATE_KEY]
+        : [],
     },
   },
 };
@@ -232,11 +190,109 @@ export default config;
 ```
 admin@Soneians:~/hardhat-playground$ cat .env
 HARDHAT18545_PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+MINATO_PRIVATE_KEY=0x[SECRET]
 ```
 
+### Hardhatがデフォルトで用意したコントラクトを確認する
+
 ```
-npm i -D @nomicfoundation/hardhat-ignition
+admin@Soneians:~/hardhat-playground$ cat contracts/Counter.sol
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.28;
+
+contract Counter {
+  uint public x;
+
+  event Increment(uint by);
+
+  function inc() public {
+    x++;
+    emit Increment(1);
+  }
+
+  function incBy(uint by) public {
+    require(by > 0, "incBy: increment should be positive");
+    x += by;
+    emit Increment(by);
+  }
+}
 ```
+
+### デプロイスクリプトを用意する
+
+```
+admin@Soneians:~/hardhat-playground$ cat scripts/deployCounter.ts
+// scripts/deployCounter.ts
+import hre from "hardhat";
+
+async function main() {
+  // v3 の推奨パターン：network.connect() から viem を取得
+  const { viem } = await hre.network.connect();
+
+  // 引数なしで Counter をデプロイ
+  const counter = await viem.deployContract("Counter", []);
+  console.log("Counter deployed at:", counter.address);
+
+  // 読み取り: x()
+  console.log("x =", (await counter.read.x()).toString());
+
+  // 書き込み: inc() → incBy(5)
+  const tx1 = await counter.write.inc();
+  console.log("inc() tx:", tx1);
+
+  const tx2 = await counter.write.incBy([5n]); // viemは基本bigint
+  console.log("incBy(5) tx:", tx2);
+
+  // 再度読み取り
+  console.log("x after =", (await counter.read.x()).toString());
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
+```
+
+### コンパイル
+
+```
+admin@Soneians:~/hardhat-playground$ npx hardhat compile
+Compiling your Solidity contracts...
+Compiled 1 Solidity file with solc 0.8.28 (evm target: cancun)
+```
+
+### テストの実行
+
+```
+admin@Soneians:~/hardhat-playground$ npx hardhat test solidity
+Compiling your Solidity contracts...
+
+Nothing to compile
+Running Solidity tests
+
+  contracts/Counter.t.sol:CounterTest
+    ✔ test_InitialValue()
+    ✔ test_IncByZero()
+    ✔ testFuzz_Inc(uint8) (runs: 256)
+
+
+  3 passing
+
+```
+
+### Hardhatのローカルノードにデプロイ
+
+```
+admin@Soneians:~/hardhat-playground$ npx hardhat run scripts/deployCounter.ts --network hardhat18545
+Compiling your Solidity contracts...
+
+Nothing to compile
+
+Counter deployed at: 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9
+x = 0
+inc() tx: 0x602079f3def639f893e4f1304cd1a55a558aa6d867a44711be4c526c28ca4e9e
+incBy(5) tx: 0xf578ea46f71eca6ce627f60d93bc9faa2b3335d219a8ecd99e5e19deecccb688
+x after = 6
+```
+
+
 
 
 
@@ -251,3 +307,6 @@ npm i -D @nomicfoundation/hardhat-ignition
  * https://github.com/NomicFoundation/slang
  * https://docs.soneium.org/docs/learn/tutorials/deploying-an-nft-dapp/deploying-an-nft-with-hardhat
  * https://docs.soneium.org/docs/learn/tutorials/smart-contract-deployment/hardhat
+ * https://github.com/Soneium/soneium-examples/tree/main/smart-contracts/nft-hardhat
+
+ 
