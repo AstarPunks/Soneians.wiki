@@ -94,8 +94,24 @@ Generation complete.
 └─$ sudo sudo wg-quick up wg0    
 ```
 
+### PostgreSQLを起動する
 
+```
+┌──(Stardust㉿kali)-[~]
+└─$ sudo systemctl start postgresql  
+┌──(Stardust㉿kali)-[~]
+└─$ sudo systemctl status postgresql
+```
 
+### Metasploit のデータベースを初期化
 
+```
+┌──(Stardust㉿kali)-[~]
+└─$ sudo msfdb init
+┌──(Stardust㉿kali)-[~]
+└─$ msfconsole 
+msf > db_status
+[*] Connected to msf. Connection type: postgresql.
+```
 
 
