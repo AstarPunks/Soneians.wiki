@@ -80,6 +80,21 @@ Generation complete.
 └─$ sudo apt install ./google-chrome-stable_current_amd64.deb  
 ```
 
+## Wire Guardのインストール
+
+```
+┌──(Stardust㉿kali)-[~]
+└─$ sudo apt-get install wireguard resolvconf   
+```
+
+## WireGuardの接続
+
+```
+┌──(Stardust㉿kali)-[~]
+└─$ sudo sudo wg-quick up wg0    
+```
+
+
 
 
 
