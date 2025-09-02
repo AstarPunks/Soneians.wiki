@@ -112,3 +112,8 @@ contract BasicERC721 is ERC721, ERC721Pausable, Ownable, ReentrancyGuard {
 }
 
 ```
+
+<img width="623" height="708" alt="image" src="https://github.com/user-attachments/assets/7066824c-1655-4023-bad3-efd5fba1670b" />
+
+
+<img width="880" height="708" alt="image" src="https://github.com/user-attachments/assets/5385a31b-6b0f-46fa-816b-0c3f82c461d1" />
