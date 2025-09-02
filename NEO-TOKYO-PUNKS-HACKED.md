@@ -1,3 +1,4 @@
+ * https://discord.com/channels/896840610269495306/896840610269495311/1412487048560115732 
  * https://soneium.blockscout.com/address/0x7ACE0885fE2c9Eba71175bc33FebeB702723C774?tab=contract
 
 ```
