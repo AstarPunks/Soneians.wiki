@@ -7,4 +7,4 @@
 # 参考文献
 
  * https://discord.com/channels/1260952177917038725/1260952178399641735/1412633278611062917
-
+ * https://docs.bigcoin.tech/
