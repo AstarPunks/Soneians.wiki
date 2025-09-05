@@ -28,3 +28,21 @@ for i in {1..100}; do
 done
 ```
 
+## WALLET 2
+
+<img width="769" height="837" alt="image" src="https://github.com/user-attachments/assets/6f5aa319-adb1-4e30-a744-49980e473093" />
+
+
+<img width="231" height="180" alt="image" src="https://github.com/user-attachments/assets/57e81dcd-c74f-4d25-a174-4d3dd729b6eb" />
+
+
+```
+for i in {1..100}; do
+    delay=$(( RANDOM % 300 ))   # 0〜299秒のランダム遅延
+    echo "Run $i: waiting $delay sec..."
+    sleep "$delay"
+    python3 UnregMetaMint.py
+    sleep $((300 - delay))
+done
+```
+
