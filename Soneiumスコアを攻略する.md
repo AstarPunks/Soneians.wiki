@@ -46,3 +46,24 @@ for i in {1..100}; do
 done
 ```
 
+# 2025-09-06(土) 22:36
+
+## WALLET 1
+
+<img width="755" height="845" alt="image" src="https://github.com/user-attachments/assets/b8cfc43a-236d-4956-9544-d7366112a5f7" />
+
+
+<img width="357" height="268" alt="image" src="https://github.com/user-attachments/assets/76b232c9-3926-449a-8efc-36b0a7228a49" />
+
+
+## WALLET 2
+
+<img width="785" height="844" alt="image" src="https://github.com/user-attachments/assets/475ca787-f1e8-4799-8d01-f2190275f0fb" />
+
+
+<img width="366" height="258" alt="image" src="https://github.com/user-attachments/assets/a153846f-b77f-4c2a-98c2-08a97cf4da72" />
+
+
+
+
+
