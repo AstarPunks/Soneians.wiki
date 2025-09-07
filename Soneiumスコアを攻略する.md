@@ -1,6 +1,23 @@
 
 <img width="638" height="746" alt="image" src="https://github.com/user-attachments/assets/d4739bc4-d68c-4be4-870a-d29cafd294f8" />
 
+ * https://discord.com/channels/1260952177917038725/1260952178604904522/1414158763673518110
+
+```
+Yes, more TVL means more points, but each section has a maximum score, so you can’t get extra points even if you have a huge LP
+To increase LP, you can loop stablecoins in Sake using Eco Mode
+This way, you can have, for example, $500 TVL with just $100
+```
+
+ * https://discord.com/channels/1260952177917038725/1260952178604904522/1414157884111065210
+
+```
+Probably KYO, but I swap very small amounts like $0.01
+Even for 100 swaps, the fees are very low
+Also, approvals count as transactions too
+Sometimes I just do 40 or 50 approvals without making any swaps
+```
+
 
 # 2025-09-05(金) 19:00
 
