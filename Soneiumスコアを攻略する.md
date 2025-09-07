@@ -102,6 +102,20 @@ done
 
 <img width="350" height="278" alt="image" src="https://github.com/user-attachments/assets/6336fd0e-bd19-4471-a935-6ca2aa97c3df" />
 
+# 2025-09-08(月) 00:04
+
+## WALLET 1
+
+<img width="779" height="847" alt="image" src="https://github.com/user-attachments/assets/8c450377-cd9d-4a47-bd90-ba858c8aa9e0" />
+
+<img width="367" height="274" alt="image" src="https://github.com/user-attachments/assets/6012db16-282f-4597-bb3f-c04b4cea3009" />
+
+## WALLET 2
+
+<img width="381" height="277" alt="image" src="https://github.com/user-attachments/assets/5942b7c9-b1b5-422e-a5c0-4b26bb4fbd82" />
+
+<img width="760" height="849" alt="image" src="https://github.com/user-attachments/assets/eac5b4cd-aa73-4d72-87bf-cdc76993dfd0" />
+
 
 
 
