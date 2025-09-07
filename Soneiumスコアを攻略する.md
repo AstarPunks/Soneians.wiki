@@ -20,6 +20,8 @@ Sometimes I just do 40 or 50 approvals without making any swaps
 
  * https://discord.com/channels/1260952177917038725/1260952178604904522/1414165213665824779
 
+ * https://discord.com/channels/1260952177917038725/1260952178604904522/1414254610004050034
+
 # 2025-09-05(金) 19:00
 
  * あと19日で攻略する必要がある
