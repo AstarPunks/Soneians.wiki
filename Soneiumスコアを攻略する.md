@@ -1,3 +1,7 @@
+
+<img width="638" height="746" alt="image" src="https://github.com/user-attachments/assets/d4739bc4-d68c-4be4-870a-d29cafd294f8" />
+
+
 # 2025-09-05(金) 19:00
 
  * あと19日で攻略する必要がある
